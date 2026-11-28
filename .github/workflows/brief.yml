@@ -22,6 +22,9 @@ env:
   EMBED_MODEL: nomic-embed-text
   DECIDER_REPO: Mapika/decider-4b-GGUF
   DECIDER_FILE: decider-4b-v3-Q4_K_M.gguf
+  # The runner's CPU is several times slower than a laptop, so the model steps share a fixed
+  # budget and leftover work waits for the next run (five a day).
+  RUN_BUDGET_MINUTES: "75"
 
 jobs:
   build:
@@ -87,10 +90,12 @@ jobs:
 
       - name: Build the brief
         if: steps.gate.outputs.run == 'true'
+        # Progress is committed as it goes, so even a failed run saves what it did.
+        continue-on-error: true
         run: python -u -m newsletter
 
       - name: Save database to the data branch
-        if: steps.gate.outputs.run == 'true'
+        if: always() && steps.gate.outputs.run == 'true'
         run: |
           # The branch is always a single commit, so the repo doesn't grow with every run.
           cd data
@@ -101,7 +106,7 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
 
       - uses: actions/upload-pages-artifact@v3
-        if: steps.gate.outputs.run == 'true'
+        if: always() && steps.gate.outputs.run == 'true'
         with:
           path: output
 

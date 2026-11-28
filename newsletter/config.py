@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +33,18 @@ HF_PAPERS_LIMIT = 25
 INTEREST_THRESHOLD = 3.6
 COVERAGE_OVERRIDE = 6
 TRIAGE_LIMIT = int(os.environ.get("TRIAGE_LIMIT", 1500))
+# A run's time budget in minutes (unset = no limit). On a slow machine the model steps take turns
+# within it, each stopping at its share so the later steps, saving and publishing always happen;
+# whatever is left waits for the next run.
+RUN_BUDGET_MINUTES = float(os.environ.get("RUN_BUDGET_MINUTES") or 0)
+_STARTED = time.monotonic()
+
+
+def out_of_time(share: float = 1.0) -> bool:
+    """True once this share of the run's budget is used up."""
+    return bool(RUN_BUDGET_MINUTES) and time.monotonic() - _STARTED > share * RUN_BUDGET_MINUTES * 60
+
+
 # Caps on model calls per run, most important work first.
 ENRICH_LIMIT = int(os.environ.get("ENRICH_LIMIT", 150))
 UMBRELLA_LIMIT = int(os.environ.get("UMBRELLA_LIMIT", 120))

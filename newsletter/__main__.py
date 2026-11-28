@@ -1,8 +1,8 @@
-"""Usage: python -m newsletter [run|ingest|cluster|triage|enrich|umbrella|models|grades|discover|render]"""
+"""Usage: python -m newsletter [run|ingest|cluster|triage|enrich|umbrella|models|repos|grades|discover|render]"""
 
 import sys
 
-from . import cluster, db, discover, enrich, grades, ingest, models, render, triage, umbrella
+from . import cluster, db, discover, enrich, grades, ingest, models, render, repos, triage, umbrella
 
 STEPS = {
     "ingest": ingest.run,
@@ -11,6 +11,7 @@ STEPS = {
     "enrich": enrich.run,
     "umbrella": umbrella.run,
     "models": models.run,
+    "repos": repos.run,
     "grades": grades.run,
     "discover": discover.run,
     "render": render.run,

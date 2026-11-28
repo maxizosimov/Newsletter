@@ -111,6 +111,26 @@ CREATE TABLE IF NOT EXISTS hf_trending (
     created TEXT,
     fetched TEXT NOT NULL
 );
+-- Latest snapshot of the most-starred AI repositories on GitHub.
+CREATE TABLE IF NOT EXISTS gh_repos (
+    name TEXT PRIMARY KEY,                      -- owner/repo
+    description TEXT,
+    language TEXT,
+    stars INTEGER NOT NULL,
+    forks INTEGER,
+    topics TEXT,
+    created TEXT,
+    pushed TEXT,
+    is_new INTEGER NOT NULL DEFAULT 0,          -- created within REPOS_NEW_DAYS
+    fetched TEXT NOT NULL
+);
+-- One star count per repository per day, so the page can show which repos are gaining fastest.
+CREATE TABLE IF NOT EXISTS repo_stars (
+    name TEXT NOT NULL,
+    day TEXT NOT NULL,
+    stars INTEGER NOT NULL,
+    PRIMARY KEY (name, day)
+);
 CREATE TABLE IF NOT EXISTS discovery (
     domain TEXT PRIMARY KEY,
     mentions INTEGER NOT NULL,

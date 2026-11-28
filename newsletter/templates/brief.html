@@ -157,29 +157,34 @@ details.more summary:hover { color: var(--ink); }
 .keys { font-size: 12px; color: var(--faint); }
 .keys kbd { font: 500 11px/1 Inter, sans-serif; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; color: var(--muted); }
 
-/* ---------- Models: one block per lab, newest release first ---------- */
-.models-wrap { max-width: 760px; margin: 0 auto; padding: 44px 24px 90px; }
+/* ---------- Models: providers down the side, their releases running across ---------- */
+.models-wrap, .repos-wrap { max-width: 1160px; margin: 0 auto; padding: 44px 24px 90px; }
+.models-head { max-width: 760px; }
+.repos-wrap { max-width: 860px; }
 .newsum { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--open) 12%, transparent); color: var(--open); font-size: 13.5px; font-weight: 600; }
 .newsum::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--open); }
-.lab { margin-top: 40px; }
-.lab-h { display: flex; align-items: baseline; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); }
-.lab-h h2 { margin: 0; font: 600 26px/1.1 Newsreader, Georgia, serif; letter-spacing: -0.01em; }
-.lab-h .kind { font-size: 12px; color: var(--muted); }
-.lab-h .latest { margin-left: auto; font-size: 12.5px; color: var(--faint); white-space: nowrap; }
-.rel { display: grid; grid-template-columns: 62px 1fr auto; gap: 2px 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); transition: padding .2s; }
-.rel:hover { padding-left: 6px; }
-.rel .when { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.rel .name { font: 600 21px/1.2 Newsreader, Georgia, serif; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rel:first-of-type .name { font-size: 25px; }
-.rel .hl { display: block; font-size: 13.5px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rel .side { font-size: 12px; color: var(--faint); white-space: nowrap; text-align: right; }
-.rel.older { display: none; } .lab.all .rel.older { display: grid; }
+.board { margin-top: 36px; border-top: 1px solid var(--line-2); }
+.prow { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: stretch; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.pname { display: flex; flex-direction: column; gap: 5px; padding-top: 4px; }
+.pname h2 { margin: 0; font: 600 21px/1.15 Newsreader, Georgia, serif; letter-spacing: -0.01em; }
+.pname .tags { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.pname .latest { font-size: 12px; color: var(--faint); }
+.prow.quiet .pname h2 { color: var(--faint); font-size: 18px; }
+.prow.quiet .none { align-self: center; font-size: 13px; color: var(--faint); }
+/* One horizontal strip per provider, newest on the left; scrolls sideways when it runs long. */
+.strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.strip.fits { -webkit-mask-image: none; mask-image: none; }
+.card { flex: none; width: 196px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--ink); transform: translateY(-2px); }
+.card.latest-one { border-color: var(--line-2); box-shadow: var(--shadow); }
+.card .when { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card .name { font: 600 19px/1.15 Newsreader, Georgia, serif; letter-spacing: -0.01em; }
+.card .src { margin-top: auto; font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card.is-new { border-color: color-mix(in srgb, var(--open) 55%, transparent); }
 .ow { font: 600 10.5px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--open); border: 1px solid color-mix(in srgb, var(--open) 40%, transparent); border-radius: 4px; padding: 3px 5px; }
 .newtag { font: 700 10.5px/1 Inter, sans-serif; letter-spacing: .08em; color: #fff; background: var(--open); border-radius: 4px; padding: 4px 6px; }
 @media (prefers-color-scheme: dark) { .newtag { color: #08130f; } }
-.morebtn { padding: 10px 0; font-size: 13px; color: var(--muted); }
-.morebtn:hover { color: var(--ink); }
-.quietlab { margin-top: 40px; font-size: 13px; color: var(--faint); }
 .cc { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; padding: 1px 5px; border-radius: 4px; background: var(--raised); color: var(--muted); }
 .cc.CN { background: color-mix(in srgb, #d23 14%, var(--paper)); color: #c0262d; }
 @media (prefers-color-scheme: dark) { .cc.CN { color: #ff8a8a; } }
@@ -196,8 +201,42 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 .nav .count { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--open); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
 .view[hidden] { display: none; }
 
+/* ---------- Arranging providers ---------- */
+.arrange { margin-top: 22px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn { font: 500 13px/1 Inter, sans-serif; color: var(--ink-2); background: var(--paper); border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.quiet { border-color: transparent; background: none; color: var(--muted); }
+.arrange .hint { font-size: 12.5px; color: var(--faint); }
+.move { display: none; gap: 4px; align-items: center; }
+.board.arranging .move { display: flex; }
+.board.arranging .prow { grid-template-columns: 190px minmax(0, 1fr); }
+.board.arranging .strip { pointer-events: none; opacity: .55; }
+.grip { cursor: grab; touch-action: none; user-select: none; font-size: 16px; line-height: 1; color: var(--muted); padding: 4px 6px; border-radius: 6px; }
+.grip:active { cursor: grabbing; }
+.move button { font: 600 12px/1 Inter, sans-serif; width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+.move button:disabled { opacity: .35; cursor: default; }
+.prow.dragging { background: var(--raised); box-shadow: var(--shadow); border-radius: 10px; position: relative; z-index: 2; }
+
+/* ---------- Repos: the most-starred AI projects on GitHub ---------- */
+.tabs { margin-top: 26px; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--raised); }
+.tabs button { font: 500 13.5px/1 Inter, sans-serif; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.repolist { margin-top: 26px; border-top: 1px solid var(--line-2); }
+.repo { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.repo:hover .rn b { text-decoration: underline; text-underline-offset: 3px; }
+.repo .rk { font: 500 17px/1 Newsreader, Georgia, serif; color: var(--faint); font-variant-numeric: tabular-nums; }
+.repo .rn { font-size: 15px; overflow-wrap: anywhere; }
+.repo .rn span { color: var(--muted); }
+.repo .rn b { font-weight: 600; }
+.repo p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.repo .meta { margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--faint); }
+.repo .stars { text-align: right; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.repo .stars small { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--open); }
+.repolist .none { padding: 22px 0; color: var(--faint); font-size: 14px; }
+
 @media (max-width: 560px) {
-  .bar-in, .room, .models-wrap { padding-left: 16px; padding-right: 16px; }
+  .bar-in, .room, .models-wrap, .repos-wrap { padding-left: 16px; padding-right: 16px; }
   .room { padding-top: 28px; }
   .upd, .keys { display: none; }
   .portal { grid-template-columns: 24px 1fr; }
@@ -205,8 +244,13 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   .p-k { font-size: 22px; }
   .story-why { font-size: 19px; }
   .cov li { grid-template-columns: 1fr; gap: 0; }
-  .rel { grid-template-columns: 52px 1fr; }
-  .rel .side, .lab-h .latest { display: none; }
+  .prow { grid-template-columns: 1fr; gap: 10px; }
+  .pname { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .card { width: 168px; }
+  .board.arranging .prow { grid-template-columns: 1fr; }
+  .repo { grid-template-columns: 24px minmax(0, 1fr); }
+  .repo .stars { grid-column: 2; text-align: left; }
+  .repo .stars small { display: inline; margin-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -215,13 +259,14 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 <div class="ambient" id="ambient"></div>
 <header class="bar"><div class="bar-in">
   <a class="mark" href="#/">AI Brief</a>
-  <nav class="nav"><a href="#/" id="nav-news">News</a><a href="#models" id="nav-models">Models</a></nav>
+  <nav class="nav"><a href="#/" id="nav-news">News</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a></nav>
   <span class="upd" id="updated"></span>
 </div></header>
 
 <main>
   <div class="view" id="view-news"><div class="room" id="room"></div></div>
   <div class="view" id="view-models" hidden><div class="models-wrap" id="models-room"></div></div>
+  <div class="view" id="view-repos" hidden><div class="repos-wrap" id="repos-room"></div></div>
 </main>
 
 <script id="data" type="application/json">{{ data | tojson }}</script>
@@ -262,6 +307,7 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   const parse = () => {
     const h = location.hash;
     if (h.startsWith("#models")) return { view: "models", path: [] };
+    if (h.startsWith("#repos")) return { view: "repos", path: [] };
     return { view: "news", path: h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent) };
   };
   const href = path => "#/" + path.map(encodeURIComponent).join("/");
@@ -399,14 +445,14 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   let current = null, busy = null;
   function go(state) {
     const prevDepth = current ? current.path.length : 0;
-    $("view-news").hidden = state.view !== "news"; $("view-models").hidden = state.view !== "models";
-    for (const v of ["news", "models"]) {
+    for (const v of ["news", "models", "repos"]) {
+      $("view-" + v).hidden = state.view !== v;
       if (state.view === v) $("nav-" + v).setAttribute("aria-current", "page"); else $("nav-" + v).removeAttribute("aria-current");
     }
     const first = !current || current.view !== "news" || state.view !== "news";
     current = state;
     if (state.view !== "news") {
-      renderModels();
+      if (state.view === "models") renderModels(); else renderRepos();
       document.documentElement.style.setProperty("--glow", "var(--open)");
       $("ambient").style.setProperty("--glow-k", "10");
       window.scrollTo({ top: 0 });
@@ -456,37 +502,149 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   const fresh = allReleases.filter(isNew);
   if (fresh.length) $("nav-models").insertAdjacentHTML("beforeend", `<span class="count" id="models-count">${fresh.length}</span>`);
 
+  // Your own order of providers, kept in this browser. Labs you haven't placed (new ones) follow,
+  // in the default order: latest release first, quiet labs last.
+  let labOrder = null, arranging = false;
+  try { const raw = localStorage.getItem("labOrder"); if (raw) labOrder = JSON.parse(raw); } catch {}
+  function ordered() {
+    const byDefault = [...M.labs.filter(l => l.releases.length), ...M.labs.filter(l => !l.releases.length)];
+    if (!labOrder) return byDefault;
+    const at = name => { const i = labOrder.indexOf(name); return i < 0 ? labOrder.length : i; };
+    return byDefault.map((l, i) => [l, i]).sort((a, b) => at(a[0].lab) - at(b[0].lab) || a[1] - b[1]).map(x => x[0]);
+  }
+  function saveOrder(board) {
+    labOrder = [...board.querySelectorAll(".prow")].map(r => r.dataset.lab);
+    try { localStorage.setItem("labOrder", JSON.stringify(labOrder)); } catch {}
+    if (!$("arrange-reset")) $("arrange-btn").insertAdjacentHTML("afterend", `<button class="btn quiet" id="arrange-reset" type="button">Reset order</button>`);
+    $("arrange-reset").onclick = resetOrder;
+    syncArrows(board);
+  }
+  function resetOrder() {
+    labOrder = null; try { localStorage.removeItem("labOrder"); } catch {}
+    renderModels();
+  }
+  function syncArrows(board) {
+    const rows = [...board.querySelectorAll(".prow")];
+    rows.forEach((r, i) => { r.querySelector('[data-step="-1"]').disabled = i === 0; r.querySelector('[data-step="1"]').disabled = i === rows.length - 1; });
+  }
+  function wireArrange() {
+    const board = $("models-room").querySelector(".board");
+    const setMode = on => {
+      arranging = on;
+      board.classList.toggle("arranging", on);
+      $("arrange-btn").classList.toggle("on", on);
+      $("arrange-btn").textContent = on ? "Done" : "Arrange providers";
+      $("arrange-hint").hidden = !on;
+    };
+    $("arrange-btn").onclick = () => setMode(!arranging);
+    if ($("arrange-reset")) $("arrange-reset").onclick = resetOrder;
+    setMode(arranging);
+    syncArrows(board);
+    board.addEventListener("click", e => {
+      const b = e.target.closest("button[data-step]"); if (!b) return;
+      const row = b.closest(".prow");
+      const other = b.dataset.step === "-1" ? row.previousElementSibling : row.nextElementSibling;
+      if (!other) return;
+      if (b.dataset.step === "-1") other.before(row); else other.after(row);
+      saveOrder(board);
+      b.focus();
+    });
+    // Dragging by the handle works with a mouse, a pen or a finger.
+    board.addEventListener("pointerdown", e => {
+      const grip = e.target.closest(".grip"); if (!grip || !arranging) return;
+      e.preventDefault();
+      const row = grip.closest(".prow");
+      row.classList.add("dragging");
+      grip.setPointerCapture(e.pointerId);
+      const move = ev => {
+        for (const other of board.querySelectorAll(".prow:not(.dragging)")) {
+          const r = other.getBoundingClientRect();
+          if (ev.clientY > r.top && ev.clientY < r.bottom) {
+            if (ev.clientY < r.top + r.height / 2) other.before(row); else other.after(row);
+            break;
+          }
+        }
+      };
+      const up = () => {
+        row.classList.remove("dragging");
+        grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up);
+        saveOrder(board);
+      };
+      grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+    });
+  }
+
   function renderModels() {
     const shown = new Set(fresh.map(m => m.key));
-    const active = M.labs.filter(l => l.releases.length), quiet = M.labs.filter(l => !l.releases.length);
-    const rel = (m, i) => `<a class="rel ${i >= 3 ? "older" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener">
-        <span class="when">${day(m.date)}</span>
-        <span style="min-width:0"><span class="name">${esc(m.model)}${shown.has(m.key) ? `<span class="newtag">NEW</span>` : ""}${m.open ? `<span class="ow">open weights</span>` : ""}</span>
-          <span class="hl">${esc(m.headline)}</span></span>
-        <span class="side">${esc(m.source)}${m.outlets > 1 ? ` · ${outlets(m.outlets)}` : ""}</span></a>`;
+    const labs = ordered();
+    const card = (m, i) => `<a class="card ${i === 0 ? "latest-one" : ""} ${shown.has(m.key) ? "is-new" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}">
+        <span class="when">${day(m.date)}${shown.has(m.key) ? `<span class="newtag">NEW</span>` : m.open ? `<span class="ow">open</span>` : ""}</span>
+        <span class="name">${esc(m.model)}</span>
+        <span class="src">${esc(m.source)}${m.outlets > 1 ? ` · ${outlets(m.outlets)}` : ""}</span></a>`;
     $("models-room").innerHTML = `
-      <div class="eyebrow">Model releases</div>
-      <h1 class="hello">What the labs shipped</h1>
-      <p class="room-sub">Every lab we track, newest release first. Found in launch coverage from the last ${M.search_days} days and kept from then on.</p>
-      ${fresh.length ? `<div class="newsum">${fresh.length} new since your last visit: ${fresh.slice(0, 3).map(m => esc(m.model)).join(", ")}${fresh.length > 3 ? "…" : ""}</div>` : ""}
-      ${active.map(l => `<section class="lab">
-        <div class="lab-h"><h2>${esc(l.lab)}</h2>${cc(l.country)}<span class="kind">${l.open ? "open weights" : ""}</span><span class="latest">latest ${ago(l.releases[0].date)}</span></div>
-        ${l.releases.map(rel).join("")}
-        ${l.releases.length > 3 ? `<button class="morebtn" data-more>+ ${l.releases.length - 3} earlier</button>` : ""}
-      </section>`).join("")}
-      ${quiet.length ? `<p class="quietlab">No releases found yet for ${quiet.map(l => esc(l.lab)).join(", ")}.</p>` : ""}
+      <div class="models-head">
+        <div class="eyebrow">Model releases</div>
+        <h1 class="hello">What the labs shipped</h1>
+        <p class="room-sub">Each lab on its own row, newest release on the left. Found in launch coverage from the last ${M.search_days} days and kept from then on.</p>
+        <div class="arrange"><button class="btn" id="arrange-btn" type="button">Arrange providers</button>
+          ${labOrder ? `<button class="btn quiet" id="arrange-reset" type="button">Reset order</button>` : ""}
+          <span class="hint" id="arrange-hint" hidden>Drag a provider by its handle, or use the arrows. Saved in this browser.</span></div>
+        ${fresh.length ? `<div class="newsum">${fresh.length} new since your last visit: ${fresh.slice(0, 3).map(m => esc(m.model)).join(", ")}${fresh.length > 3 ? "…" : ""}</div>` : ""}
+      </div>
+      <div class="board">
+        ${labs.map(l => `<section class="prow ${l.releases.length ? "" : "quiet"}" data-lab="${esc(l.lab)}">
+          <div class="pname"><span class="move"><span class="grip" title="Drag to move" aria-hidden="true">⠿</span>
+              <button type="button" data-step="-1" aria-label="Move ${esc(l.lab)} up">↑</button><button type="button" data-step="1" aria-label="Move ${esc(l.lab)} down">↓</button></span>
+            <h2>${esc(l.lab)}</h2>${l.releases.length ? `<span class="tags">${cc(l.country)}${l.open ? "open weights" : ""}</span><span class="latest">latest ${ago(l.releases[0].date)}</span>` : ""}</div>
+          ${l.releases.length ? `<div class="strip">${l.releases.map(card).join("")}</div>` : `<span class="none">No releases found in the last ${M.search_days} days</span>`}
+        </section>`).join("")}
+      </div>
       <details class="hf"><summary><b>Trending on Hugging Face</b><span>${M.trending.length} models developers are downloading now</span></summary>
         ${M.trending.map(t => `<a class="hfrow" href="https://huggingface.co/${esc(t.id)}" target="_blank" rel="noopener">
           <span class="r">${t.rank}</span><span><span class="n">${esc(t.name)}</span><small>${esc(t.org)}</small> ${cc(t.country)}</span><span class="side">♥ ${fmt(t.likes)}</span></a>`).join("")}
       </details>`;
+    wireArrange();
+    // Strips that fit don't need the fade hinting at more to the right.
+    $("models-room").querySelectorAll(".strip").forEach(s => s.classList.toggle("fits", s.scrollWidth <= s.clientWidth + 1));
     // Opening this page counts as having seen everything on it; the NEW marks stay until you leave.
     try { localStorage.setItem("seenModels", JSON.stringify(allReleases.map(m => m.key))); } catch {}
     $("models-count")?.remove();
   }
-  document.addEventListener("click", e => {
-    const b = e.target.closest("[data-more]"); if (!b) return;
-    b.closest(".lab").classList.add("all"); b.remove();
-  });
+
+  // ---------- Repos: the most-starred AI projects on GitHub ----------
+  const R = D.repos || { new: [], rising: [], top: [], topics: [], new_days: 30 };
+  const TABS = [
+    { key: "new", label: "New this month", sub: `Created in the last ${R.new_days} days, most stars first.` },
+    { key: "rising", label: "Gaining this week", sub: "Most stars gained over the last week." },
+    { key: "top", label: "All-time", sub: "The most-starred AI projects on GitHub." },
+  ];
+  let repoTab = "new";
+  try { const t = localStorage.getItem("repoTab"); if (TABS.some(x => x.key === t)) repoTab = t; } catch {}
+  function renderRepos() {
+    const tab = TABS.find(t => t.key === repoTab);
+    const list = R[repoTab] || [];
+    const row = (r, i) => `<a class="repo" href="https://github.com/${esc(r.name)}" target="_blank" rel="noopener">
+        <span class="rk">${i + 1}</span>
+        <span><span class="rn"><span>${esc(r.owner)} / </span><b>${esc(r.repo)}</b></span>
+          ${r.description ? `<p>${esc(r.description)}</p>` : ""}
+          <span class="meta">${r.language ? `<span>${esc(r.language)}</span>` : ""}${repoTab === "new" ? `<span>created ${day(r.created)}</span>` : ""}${r.topics.map(t => `<span>#${esc(t)}</span>`).join("")}</span></span>
+        <span class="stars">★ ${fmt(r.stars)}${r.gain ? `<small>+${fmt(r.gain)} this week</small>` : ""}</span></a>`;
+    $("repos-room").innerHTML = `
+      <div class="models-head">
+        <div class="eyebrow">GitHub</div>
+        <h1 class="hello">Popular AI repos</h1>
+        <p class="room-sub">Repositories tagged ${R.topics.map(t => esc(t)).join(", ")}. ${R.fetched ? `Stars updated ${ago(R.fetched)}.` : ""}</p>
+        <div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" data-tab="${t.key}" aria-selected="${t.key === repoTab}">${t.label}</button>`).join("")}</div>
+      </div>
+      <p class="room-sub" style="margin-top:18px">${tab.sub}</p>
+      <div class="repolist">${list.length ? list.map(row).join("") : `<div class="none">${repoTab === "rising"
+        ? "Star growth needs a day of history; it fills in after the next runs."
+        : "No repositories yet; they arrive with the next run."}</div>`}</div>`;
+    $("repos-room").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      repoTab = b.dataset.tab; try { localStorage.setItem("repoTab", repoTab); } catch {}
+      renderRepos();
+    });
+  }
 
   go(parse());
 })();

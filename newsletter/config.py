@@ -116,6 +116,15 @@ MODELS_WINDOW_DAYS = 30
 # so each lab always shows its latest model even after a quiet stretch.
 LAUNCH_SEARCH_DAYS = 60
 HF_TRENDING_LIMIT = 20
+
+# ---- Repos page ----
+# The most-starred AI repositories on GitHub: new ones from the last REPOS_NEW_DAYS, and all-time.
+# GitHub's search can't OR topics together, so each topic is its own search and the results merge.
+REPO_TOPICS = ["llm", "ai-agents", "generative-ai", "machine-learning", "mcp", "artificial-intelligence"]
+REPOS_NEW_DAYS = 30
+REPOS_LIMIT = 30
+# A token raises GitHub's search limit from 10 to 30 a minute; the Actions runner provides one.
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 # Labs whose releases are tracked: the news search for each, who may announce its launches (the lab,
 # its brands, its leaders), its own sites (preferred as the link), and its model families. A family is a name pattern; the version and an optional variant follow it.
 # (family regex, open weights, display prefix)

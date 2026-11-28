@@ -92,6 +92,8 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         # Progress is committed as it goes, so even a failed run saves what it did.
         continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -u -m newsletter
 
       - name: Save database to the data branch

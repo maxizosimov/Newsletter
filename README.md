@@ -13,10 +13,11 @@ All summarizing is done by an open model running through [Ollama](https://ollama
 | `triage` | A one-pass decision model ([Decider](https://github.com/Mapika/decider) 4B, via llama.cpp) reads every story once and answers all its questions from that single read (about a second per story on an M2): noise filters (deal? stock tip? press release?), signal (concrete news from a major player? would an AI engineer learn something?), and where it belongs (layer, kind, field, core AI vs adjacent, confirmed/claimed/rumor). Only stories that pass, or that are widely covered, go further. |
 | `enrich` | The writing model writes up the stories that passed triage: a 2–6 word essence, a headline and one sentence with the cause. |
 | `models` | Tracks model releases lab by lab, without a language model: for each lab (OpenAI, Anthropic, Google, xAI, Meta, Mistral, DeepSeek, Qwen, Kimi, Zhipu, MiniMax, NVIDIA, Microsoft) it searches launch news and keeps headlines where the lab itself launches a versioned model from one of its families ("Anthropic releases Claude Fable 5.2"). Rumours, previews, products built on a model and comparisons are skipped. Every launch is kept for good. Also snapshots Hugging Face trending (minus quantized re-uploads). |
+| `repos` | Searches GitHub for the most-starred repositories tagged with AI topics (llm, ai-agents, generative-ai, machine-learning, mcp, artificial-intelligence): new ones from the last 30 days and all-time. Records each repo's star count once a day, so the page can show which ones gained the most over the past week. |
 | `umbrella` | Ties related stories into storylines (embeddings propose, the model confirms it's the same saga) and writes one umbrella explanation per storyline. |
 | `grades` | Grades every outlet on two axes from its last 30 days: **fast** (often first on stories others pick up) and **deep** (source type, plus how many other outlets cite it). Runs probation for discovered sources. |
 | `discover` | Sites that several sources keep citing become candidates: their feed is found automatically, the model checks they're about AI, and they start on probation. |
-| `render` | Writes `output/index.html` with two tabs. **News** works like a set of rooms: the front page shows the handful of biggest stories; stepping into one shows what happened and why, the best source and who broke it, then doors to the most closely related stories (same company, same field, closest topic), each of which opens its own room. A trail at the top leads back. **Models**: one short list per lab, newest release first, labs with the latest launch on top. Each release links to the lab's own post when there is one, and releases you haven't seen yet are marked NEW (the Models tab shows how many). Hugging Face trending sits folded underneath. |
+| `render` | Writes `output/index.html` with three tabs. **News** works like a set of rooms: the front page shows the handful of biggest stories; stepping into one shows what happened and why, the best source and who broke it, then doors to the most closely related stories (same company, same field, closest topic), each of which opens its own room. A trail at the top leads back. **Models**: one row per lab, its releases running across as cards with their launch dates, newest on the left; labs with the latest launch on top, or in your own order (Arrange providers lets you drag them or move them with arrows, saved in your browser). Each release links to the lab's own post when there is one, and releases you haven't seen yet are marked NEW (the Models tab shows how many). Hugging Face trending sits folded underneath. **Repos**: popular AI repositories on GitHub, as New this month, Gaining this week, and All-time. |
 
 ## Run locally
 
@@ -25,7 +26,7 @@ ollama pull nomic-embed-text
 ollama pull qwen2.5:7b
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m newsletter          # all steps, or one: ingest | cluster | triage | enrich | umbrella | models | grades | discover | render
+.venv/bin/python -m newsletter          # all steps, or one: ingest | cluster | triage | enrich | umbrella | models | repos | grades | discover | render
 open output/index.html
 ```
 

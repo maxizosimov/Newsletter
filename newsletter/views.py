@@ -1,5 +1,6 @@
 """Turn the database into the data the page shows: storylines, their angles, momentum and sources."""
 
+import json
 import math
 import re
 import sqlite3
@@ -185,6 +186,7 @@ def build(conn: sqlite3.Connection) -> dict:
         "storylines": result,
         "filtered": max(0, triaged - sum(len(groups[g]) for g in groups)),
         "models": models,
+        "repos": build_repos(conn, now),
         "sources": {
             "active": conn.execute("SELECT COUNT(*) FROM sources WHERE status = 'active'").fetchone()[0],
             "probation": [r[0] for r in conn.execute(
@@ -317,3 +319,36 @@ def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
         "created": (t["created"] or "")[:16], "country": config.COUNTRY.get(t["org"].lower(), ""),
     } for t in conn.execute("SELECT * FROM hf_trending ORDER BY rank")]
     return {"labs": result, "trending": trending, "search_days": config.LAUNCH_SEARCH_DAYS}
+
+
+def short(text: str, n: int) -> str:
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+
+
+def build_repos(conn: sqlite3.Connection, now: datetime) -> dict:
+    """New repos by stars, all-time repos by stars, and (once a few days are recorded) the fastest risers."""
+    week_ago = (now - timedelta(days=7)).date().isoformat()
+    today = now.date().isoformat()
+    # Stars gained since the oldest count within the last week; nothing until a day has passed.
+    base = {r["name"]: (r["stars"], r["day"]) for r in conn.execute(
+        "SELECT name, stars, MIN(day) AS day FROM repo_stars WHERE day >= ? AND day < ? GROUP BY name",
+        (week_ago, today))}
+    rows = []
+    for r in conn.execute("SELECT * FROM gh_repos"):
+        then = base.get(r["name"])
+        rows.append({
+            "name": r["name"], "owner": r["name"].split("/")[0], "repo": r["name"].split("/", 1)[1],
+            "description": short(r["description"] or "", 200), "language": r["language"], "stars": r["stars"],
+            "topics": json.loads(r["topics"] or "[]")[:4], "created": (r["created"] or "")[:16],
+            "pushed": (r["pushed"] or "")[:16], "new": bool(r["is_new"]),
+            "gain": r["stars"] - then[0] if then else None, "since": then[1] if then else None,
+        })
+    by_stars = sorted(rows, key=lambda r: r["stars"], reverse=True)
+    rising = sorted([r for r in rows if r["gain"]], key=lambda r: r["gain"], reverse=True)
+    fetched = conn.execute("SELECT MAX(fetched) FROM gh_repos").fetchone()[0]
+    return {
+        "new": [r for r in by_stars if r["new"]][: config.REPOS_LIMIT],
+        "rising": rising[: config.REPOS_LIMIT],
+        "top": [r for r in by_stars if not r["new"]][: config.REPOS_LIMIT],
+        "new_days": config.REPOS_NEW_DAYS, "topics": config.REPO_TOPICS, "fetched": fetched,
+    }

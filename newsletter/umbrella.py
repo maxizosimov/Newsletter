@@ -61,6 +61,8 @@ def assign(conn: sqlite3.Connection, cutoff: str, budget: int) -> tuple[int, int
 
     calls = joined = 0
     for s in stories:
+        if config.out_of_time(0.85):
+            break
         v = unit(from_blob(s["centroid"]))
         match = 0
         if u_vec:
@@ -116,6 +118,8 @@ def write(conn: sqlite3.Connection, cutoff: str, budget: int) -> int:
     ).fetchall()
     done = 0
     for u in umbs:
+        if config.out_of_time(0.9):
+            break
         stories = conn.execute(
             "SELECT s.*, (SELECT COUNT(DISTINCT domain) FROM items WHERE story_id = s.id) AS outlets "
             "FROM stories s WHERE umbrella_id = ? ORDER BY outlets DESC LIMIT 8", (u["id"],),

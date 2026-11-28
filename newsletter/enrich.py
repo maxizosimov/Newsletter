@@ -61,6 +61,9 @@ def run(conn: sqlite3.Connection) -> None:
     ).fetchall()
     done = 0
     for s in stories:
+        if config.out_of_time(0.75):
+            print(f"  time's up: {len(stories) - done} stories wait for the next run")
+            break
         items = conn.execute("SELECT * FROM items WHERE story_id = ?", (s["id"],)).fetchall()
         try:
             out = write(items)

@@ -79,6 +79,9 @@ def run(conn: sqlite3.Connection) -> None:
     ).fetchall()
     kept = 0
     for i, s in enumerate(stories, 1):
+        if config.out_of_time(0.45):
+            print(f"  time's up: {len(stories) - i + 1} stories wait for the next run")
+            break
         items = conn.execute("SELECT * FROM items WHERE story_id = ? ORDER BY length(snippet) DESC",
                              (s["id"],)).fetchall()
         try:
@@ -96,8 +99,9 @@ def run(conn: sqlite3.Connection) -> None:
             (interest, max(1, min(5, round(interest))), scope, top(a["layer"]), top(a["kind"]),
              top(a["lens"]), top(a["status"]), s["n_items"], s["id"]),
         )
-        if i % 100 == 0:
+        if i % 10 == 0:
             conn.commit()
+        if i % 50 == 0:
             print(f"  triaged {i}/{len(stories)}", flush=True)
     conn.commit()
     print(f"triage: {len(stories)} stories read, {kept} worth writing up")

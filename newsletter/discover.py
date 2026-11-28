@@ -90,6 +90,9 @@ def candidates(conn: sqlite3.Connection) -> list[sqlite3.Row]:
 
 
 def run(conn: sqlite3.Connection) -> None:
+    if config.out_of_time(0.9):
+        print("discover: skipped, out of time this run")
+        return
     todo = candidates(conn)
     added = []
     headers = {"User-Agent": config.USER_AGENT}

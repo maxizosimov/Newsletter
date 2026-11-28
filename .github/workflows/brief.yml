@@ -7,15 +7,16 @@ on:
     - cron: "7 3,12,13,14,22 * * *"   # EST
     - cron: "9 2,11,12,13,21 * * *"   # EDT
   workflow_dispatch:
+  # A merge that changes the code or the page republishes it straight away from the saved data,
+  # instead of waiting for the next scheduled run.
+  push:
+    branches: [main]
+    paths: ["newsletter/**", "requirements.txt", ".github/workflows/brief.yml"]
 
 permissions:
   contents: write
   pages: write
   id-token: write
-
-concurrency:
-  group: brief
-  cancel-in-progress: false
 
 env:
   CHAT_MODEL: qwen2.5:7b
@@ -28,6 +29,11 @@ env:
 
 jobs:
   build:
+    if: github.event_name != 'push'
+    # One full run at a time; a quick republish doesn't wait behind it.
+    concurrency:
+      group: brief
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     outputs:
@@ -112,9 +118,43 @@ jobs:
         with:
           path: output
 
+  # Rebuild only the page from the database on the data branch: no models, no news fetching.
+  publish:
+    if: github.event_name == 'push'
+    concurrency:
+      group: publish
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install page dependencies
+        run: pip install feedparser httpx jinja2 numpy
+
+      - name: Restore database from the data branch
+        run: |
+          mkdir -p data
+          git fetch --depth 1 origin data
+          git show FETCH_HEAD:newsletter.db > data/newsletter.db
+
+      - name: Render the page
+        run: python -m newsletter render
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: output
+
   deploy:
-    needs: build
-    if: needs.build.outputs.run == 'true'
+    needs: [build, publish]
+    if: always() && (needs.build.outputs.run == 'true' || needs.publish.result == 'success')
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages

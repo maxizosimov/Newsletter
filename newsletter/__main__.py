@@ -1,6 +1,7 @@
 """Usage: python -m newsletter [run|ingest|cluster|triage|enrich|umbrella|models|repos|grades|discover|render]"""
 
 import sys
+import traceback
 
 from . import cluster, db, discover, enrich, grades, ingest, models, render, repos, triage, umbrella
 
@@ -24,9 +25,18 @@ def main() -> None:
         sys.exit(__doc__)
     conn = db.connect()
     db.sync_sources(conn, ingest.now_utc().isoformat())
+    # One step crashing must not stop the rest: the page is still written from what the others did.
+    failed = []
     for name, step in STEPS.items():
         if cmd in ("run", name):
-            step(conn)
+            try:
+                step(conn)
+            except Exception:
+                traceback.print_exc()
+                conn.rollback()
+                failed.append(name)
+    if failed:
+        sys.exit(f"failed steps: {', '.join(failed)}")
 
 
 if __name__ == "__main__":

@@ -60,7 +60,10 @@ def find_feed(client: httpx.Client, domain: str):
             continue
         if r.status_code != 200:
             continue
-        feed = feedparser.parse(r.content)
+        try:
+            feed = feedparser.parse(r.content)
+        except Exception:  # feedparser itself can crash on malformed feeds
+            continue
         if len(feed.entries) >= 3:
             return str(r.url), feed
     return None, None

@@ -34,4 +34,4 @@ Settings (models, windows, thresholds, stack layers, source priors) live in `new
 
 ## Schedule
 
-`.github/workflows/brief.yml` runs at 7, 8 and 9 AM, 5 PM and 10 PM New York time. Each run restores the database from the `data` branch, runs the pipeline with Ollama on the runner, saves the database back (always a single commit), and publishes the page to GitHub Pages.
+`.github/workflows/brief.yml` runs at 7, 8 and 9 AM, 5 PM and 10 PM New York time. Each run restores the database from the `data` branch, runs the pipeline with Ollama on the runner, saves the database back (always a single commit), and publishes the page to GitHub Pages. A merge to `main` that touches the code also republishes the page within a couple of minutes, rendered from the saved database without running the models.

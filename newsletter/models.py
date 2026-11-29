@@ -196,11 +196,40 @@ def trending(conn: sqlite3.Connection) -> int:
     return len(rows)
 
 
+def catalog(conn: sqlite3.Connection) -> int:
+    """Each tracked lab's models from models.dev: release date, open weights, price and context."""
+    r = httpx.get(config.CATALOG_URL, headers={"User-Agent": config.USER_AGENT}, timeout=60)
+    r.raise_for_status()
+    data = r.json()
+    skip = re.compile(config.CATALOG_SKIP, re.I)
+    since = (now_utc() - timedelta(days=config.CATALOG_DAYS)).date().isoformat()
+    now = now_utc().isoformat()
+    rows = []
+    for lab, (provider, own) in config.CATALOG.items():
+        for m in (data.get(provider) or {}).get("models", {}).values():
+            name, released = (m.get("name") or "").strip(), m.get("release_date") or ""
+            if not name or released < since or skip.search(name) or (own and not re.match(own, name, re.I)):
+                continue
+            cost, limit = m.get("cost") or {}, m.get("limit") or {}
+            rows.append((lab, m["id"], name, released, int(bool(m.get("open_weights"))),
+                         cost.get("input"), cost.get("output"), limit.get("context"), now))
+    if rows:
+        conn.execute("DELETE FROM catalog")
+        conn.executemany("INSERT OR REPLACE INTO catalog VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+        conn.commit()
+    return len(rows)
+
+
 def run(conn: sqlite3.Connection) -> None:
     n = track(conn)
+    try:
+        c = catalog(conn)
+    except Exception as e:  # keep the last snapshot if models.dev is down
+        print(f"  ! models.dev: {type(e).__name__}: {e}")
+        c = 0
     try:
         t = trending(conn)
     except Exception as e:  # keep the last snapshot if Hugging Face is down
         print(f"  ! hf trending: {type(e).__name__}: {e}")
         t = 0
-    print(f"models: {n} new launch headlines, {t} trending models")
+    print(f"models: {n} new launch headlines, {c} catalog models, {t} trending models")

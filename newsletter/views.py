@@ -2,6 +2,7 @@
 
 import json
 import math
+import urllib.parse
 import re
 import sqlite3
 from collections import defaultdict
@@ -188,6 +189,7 @@ def build(conn: sqlite3.Connection) -> dict:
         r["heat"] = round((r["size"] + 0.5 * math.log2(1 + r["outlets"]) + 0.3 * min(r["rising"], 10)) * r.pop("_fresh"), 3)
         del r["_score"]
     result.sort(key=lambda r: r["heat"], reverse=True)
+    videos = build_videos(conn, result, now)  # before link_doors, which re-centres the vectors
     link_doors(result)
 
     models = build_models(conn, outlets)
@@ -204,6 +206,7 @@ def build(conn: sqlite3.Connection) -> dict:
         "filtered": max(0, triaged - sum(len(groups[g]) for g in groups)),
         "models": models,
         "repos": build_repos(conn, now),
+        "videos": videos,
         "sources": {
             "active": conn.execute("SELECT COUNT(*) FROM sources WHERE status = 'active'").fetchone()[0],
             "probation": [r[0] for r in conn.execute(
@@ -314,6 +317,37 @@ def mark_current(releases: list[dict]) -> None:
                                for o, (f, v) in zip(releases, parts) if o is not m)
 
 
+PARAMS_RE = re.compile(r"(\s+(?:VL\s+)?\d+(?:\.\d+)?B(?:\s+A\d+(?:\.\d+)?B)?)+$", re.I)
+
+
+def same_model(name: str) -> str:
+    """One spelling for a model however it's written: "Qwen4 Max" = "Qwen 4 Max", "MiniMax-M3.1-Flash" =
+    "MiniMax M3.1 Flash", "Claude Fable 5.2" = "Fable 5.2"."""
+    n = re.sub(r"[\s_-]+", " ", name.lower().replace("claude ", ""))
+    return re.sub(r"(?<=[a-z])(?=\d)", " ", n).strip()
+
+
+def merge_catalog(conn: sqlite3.Connection, releases: dict) -> None:
+    """Add models.dev's entries to the news-found releases: price and context on releases already
+    found, and the API releases the news never picked up."""
+    for c in conn.execute("SELECT * FROM catalog"):
+        name = PARAMS_RE.sub("", c["name"])
+        spec = {"price": [c["input_cost"], c["output_cost"]] if c["input_cost"] is not None else None,
+                "context": c["context"]}
+        date = c["released"] + "T12:00"
+        found = next((m for m in releases[c["lab"]] if same_model(m["model"]) == same_model(name)), None)
+        if found:
+            found.update(spec)
+            found["date"] = min(found["date"], date)
+            found["api"] = True
+        else:
+            releases[c["lab"]].append({
+                "key": f"{c['lab']}|{same_model(name)}", "model": name, "open": bool(c["open_weights"]),
+                "date": date, "outlets": 0, "url": f"https://models.dev/?search={urllib.parse.quote(name)}",
+                "source": "models.dev", "headline": f"{name} on the {c['lab']} API", "api": True, **spec,
+            })
+
+
 def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
     """Every tracked lab with its releases, newest first; the lab with the latest release on top."""
     labs = {lab["name"]: lab for lab in config.LABS}
@@ -343,10 +377,17 @@ def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
             "date": date, "outlets": len({r["domain"] or r["publisher"] for r in rows}),
             "url": best["url"], "source": best["publisher"] or best["domain"], "headline": best["title"],
         })
+    merge_catalog(conn, releases)
     result = []
     for name in labs:
         rel = sorted(drop_stale(releases.get(name, [])), key=lambda m: m["date"], reverse=True)
         mark_current(rel)
+        # Past the search window a model is history (some catalog names have no version for a newer
+        # one to replace), unless it's still the lab's newest.
+        old = (now_utc() - timedelta(days=config.LAUNCH_SEARCH_DAYS)).isoformat()[:16]
+        for m in rel[1:]:
+            if m["date"] < old:
+                m["current"] = False
         result.append({"lab": name, "country": config.COUNTRY.get(name, ""), "releases": rel,
                        "open": bool(rel) and all(m["open"] for m in rel)})
     result.sort(key=lambda l: l["releases"][0]["date"] if l["releases"] else "", reverse=True)
@@ -390,3 +431,55 @@ def build_repos(conn: sqlite3.Connection, now: datetime) -> dict:
         "top": [r for r in by_stars if not r["new"]][: config.REPOS_LIMIT],
         "new_days": config.REPOS_NEW_DAYS, "topics": config.REPO_TOPICS, "fetched": fetched,
     }
+
+
+def build_videos(conn: sqlite3.Connection, storylines: list[dict], now: datetime) -> dict:
+    """Put each storyline's best explainer videos on it, and list recent videos for the Videos tab:
+    the ones explaining a current story first, then the rest by how fast they're being watched."""
+    rows = [r for r in conn.execute(
+        "SELECT v.*, c.kind FROM videos v JOIN yt_channels c ON c.channel_id = v.channel_id "
+        "WHERE v.embedding IS NOT NULL")]
+    for s in storylines:
+        s["videos"] = []
+    if not rows:
+        return {"list": [], "channels": 0}
+    # Every AI text looks alike to the embedding model (raw similarities all sit around 0.8-0.9),
+    # so compare what's left after removing what all stories and videos share.
+    with_vec = [s for s in storylines if s["_vec"] is not None]
+    if not with_vec:
+        return {"list": [], "channels": 0}
+    V = np.stack([from_blob(r["embedding"]) for r in rows])
+    S = np.stack([s["_vec"] for s in with_vec])
+    mean = np.vstack([V, S]).mean(axis=0)
+    unit = lambda X: (X - mean) / np.maximum(np.linalg.norm(X - mean, axis=-1, keepdims=True), 1e-9)
+    V, S = unit(V), unit(S)
+    names = [names_in(r["title"]) for r in rows]
+    published = [datetime.fromisoformat(r["published"]) for r in rows]
+    explains = {}
+    for s, sv in zip(with_vec, S):
+        sims = V @ sv
+        # A video explains news from around when it was posted, not a story from weeks later.
+        start = datetime.fromisoformat(s["broke_at"] + ":00+00:00") - timedelta(days=3)
+        # Close in meaning, or fairly close and naming the same company, product or person.
+        ok = lambda i: sims[i] >= config.VIDEO_MATCH_SIM or (sims[i] >= config.VIDEO_NAME_MATCH_SIM and names[i] & s["_names"])
+        picks = [i for i in np.argsort(-sims)[:20] if ok(i) and published[i] >= start][: config.VIDEOS_PER_STORY]
+        s["videos"] = [rows[i]["id"] for i in picks]
+        for i in picks:
+            if rows[i]["id"] not in explains or explains[rows[i]["id"]][0] < sims[i]:
+                explains[rows[i]["id"]] = (float(sims[i]), s["id"], s["kicker"])
+    ai = re.compile(config.AI_WORDS_RE, re.I)
+    out = []
+    for r, t in zip(rows, published):
+        match = explains.get(r["id"])
+        if r["kind"] == "mixed" and not match and not ai.search(r["title"]):
+            continue
+        hours = max(1.0, (now - t).total_seconds() / 3600)
+        out.append({
+            "id": r["id"], "title": r["title"], "channel": r["channel"], "published": iso(t),
+            "views": r["views"], "thumb": r["thumbnail"], "lab": r["kind"] == "lab",
+            "explains": {"id": match[1], "kicker": match[2]} if match else None,
+            # Views per hour, damped so a day-old hit still beats an hour-old upload with 200 views.
+            "pace": round((r["views"] or 0) / hours ** 0.8, 1),
+        })
+    out.sort(key=lambda v: v["pace"], reverse=True)
+    return {"list": out[:80], "channels": conn.execute("SELECT COUNT(*) FROM yt_channels").fetchone()[0]}

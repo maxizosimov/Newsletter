@@ -51,7 +51,9 @@ a { color: inherit; text-decoration: none; }
   background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .bar-in { max-width: 1160px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 18px; }
 .mark { font: 600 21px/1 Newsreader, Georgia, serif; letter-spacing: -0.01em; }
-.nav { display: flex; gap: 2px; margin-left: auto; }
+.nav { display: flex; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { white-space: nowrap; }
 .nav a { padding: 6px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
 .nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
@@ -236,6 +238,24 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 .hfrow .side { font-size: 12px; color: var(--faint); }
 .nav .count { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--open); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
 .view[hidden] { display: none; }
+.card .spec { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- Videos ---------- */
+.vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px 16px; margin-top: 14px; }
+.vid { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.vid .th { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--raised); border: 1px solid var(--line); }
+.vid .th img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.vid:hover .th img { transform: scale(1.03); }
+.vid .th .play { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; display: grid; place-items: center; font-size: 12px; }
+.vid .vt { font-weight: 600; font-size: 14.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vid:hover .vt { text-decoration: underline; text-underline-offset: 3px; }
+.vid .vm { font-size: 12px; color: var(--faint); }
+.vid .vx { font-size: 12px; color: var(--muted); }
+.vid .vx a { color: var(--ink-2); font-weight: 600; }
+.vid .vx a:hover { text-decoration: underline; }
+.vsec { margin-top: 44px; }
+.watch { margin-top: 30px; }
+.watch .vids { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 
 /* ---------- Models: lab names open a timeline ---------- */
 .models-tools { margin-top: 22px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -317,7 +337,8 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   .room { padding-top: 28px; }
   .upd, .keys { display: none; }
   .mark { font-size: 17px; white-space: nowrap; }
-  .nav a { padding: 6px 9px; font-size: 13px; }
+  .bar-in { gap: 10px; }
+  .nav a { padding: 6px 8px; font-size: 12.5px; }
   .ji { width: 200px; }
   .portal { grid-template-columns: 24px 1fr; }
   .p-side { display: none; }
@@ -341,7 +362,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
 <div class="ambient" id="ambient"></div>
 <header class="bar"><div class="bar-in">
   <a class="mark" href="#/">AI Brief</a>
-  <nav class="nav"><a href="#/" id="nav-today">Today</a><a href="#/earlier" id="nav-earlier">Earlier</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a></nav>
+  <nav class="nav"><a href="#/" id="nav-today">Today</a><a href="#/earlier" id="nav-earlier">Earlier</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a><a href="#videos" id="nav-videos">Videos</a></nav>
   <span class="upd" id="updated"></span>
 </div></header>
 
@@ -349,6 +370,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   <div class="view" id="view-news"><div class="room" id="room"></div></div>
   <div class="view" id="view-models" hidden><div class="models-wrap" id="models-room"></div></div>
   <div class="view" id="view-repos" hidden><div class="repos-wrap" id="repos-room"></div></div>
+  <div class="view" id="view-videos" hidden><div class="models-wrap" id="videos-room"></div></div>
 </main>
 
 <dialog class="sheet" id="arrange-dlg" aria-labelledby="arrange-title"><div class="sheet-in">
@@ -422,6 +444,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     const h = location.hash;
     if (h.startsWith("#models")) return { view: "models", path: [] };
     if (h.startsWith("#repos")) return { view: "repos", path: [] };
+    if (h.startsWith("#videos")) return { view: "videos", path: [] };
     return { view: "news", path: h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent) };
   };
   const href = path => "#/" + path.map(encodeURIComponent).join("/");
@@ -569,6 +592,8 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
           <a class="btn primary" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(s.best.publisher)} <small>best source</small></a>
           ${s.broke.url !== s.best.url ? `<a class="btn" href="${esc(s.broke.url)}" target="_blank" rel="noopener">${esc(s.broke.publisher)} <small>broke it ${ago(s.broke.time)}</small></a>` : ""}
         </div>
+        ${(s.videos || []).length ? `<section class="watch"><div class="deeper-h"><h2>Watch</h2><span>explainers on YouTube</span></div>
+          <div class="vids">${s.videos.map(id => VID[id]).filter(Boolean).map(v => vidCard(v, false)).join("")}</div></section>` : ""}
         ${(s.developments || []).length > 1 ? `<section class="unfold"><div class="deeper-h"><h2>How it unfolded</h2><span>${s.developments.length} developments</span></div>
           <ol>${s.developments.map(d => `<li><span class="u-when">${toDate(d.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}<small>${ageH(d.at) < 24 ? ago(d.at) : ""}</small></span>
             <a href="${esc(d.best.url)}" target="_blank" rel="noopener"><b>${esc(d.kicker)}</b><p>${esc(d.why)}</p><span>${outlets(d.outlets)} · read at ${esc(d.best.publisher)}</span></a></li>`).join("")}</ol></section>` : ""}
@@ -595,15 +620,18 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   let current = null, busy = null;
   function go(state) {
     const prevDepth = current ? current.path.length : 0;
-    for (const v of ["news", "models", "repos"]) $("view-" + v).hidden = state.view !== v;
+    for (const v of ["news", "models", "repos", "videos"]) $("view-" + v).hidden = state.view !== v;
     const tab = state.view !== "news" ? state.view : state.path[0] === "earlier" ? "earlier" : "today";
-    for (const t of ["today", "earlier", "models", "repos"]) {
+    for (const t of ["today", "earlier", "models", "repos", "videos"]) {
       if (t === tab) $("nav-" + t).setAttribute("aria-current", "page"); else $("nav-" + t).removeAttribute("aria-current");
     }
+    // On a narrow screen the tabs scroll sideways; keep the current one in view.
+    const nav = document.querySelector(".nav"), cur = $("nav-" + tab);
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     const first = !current || current.view !== "news" || state.view !== "news";
     current = state;
     if (state.view !== "news") {
-      if (state.view === "models") renderModels(); else renderRepos();
+      ({ models: renderModels, repos: renderRepos, videos: renderVideos })[state.view]();
       document.documentElement.style.setProperty("--glow", "var(--open)");
       $("ambient").style.setProperty("--glow-k", "10");
       window.scrollTo({ top: 0 });
@@ -703,11 +731,17 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   let resizeT = null;
   window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => document.querySelectorAll("#models-room .tl").forEach(drawTimeline), 120); });
 
+  // "$2 / $10 · 1M context": price per million tokens in and out, and how much it reads at once.
+  const money = n => n == null ? "" : n === 0 ? "free" : "$" + (n < 1 ? String(+n.toFixed(2)) : String(+n.toFixed(1)));
+  const ctx = n => !n || n < 4096 ? "" : n >= 1e6 ? +(n / 1e6).toFixed(1) + "M context" : Math.round(n / 1e3) + "K context";
+  const spec = m => [m.price ? `${money(m.price[0])} / ${money(m.price[1])}` : "", ctx(m.context)].filter(Boolean).join(" · ");
+
   function paintModels() {
     const labs = ordered();
     const card = (m, i) => `<a class="card ${i === 0 ? "latest-one" : ""} ${newKeys.has(m.key) ? "is-new" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}">
         <span class="when">${day(m.date)}${newKeys.has(m.key) ? `<span class="newtag">NEW</span>` : m.open ? `<span class="ow">open</span>` : ""}</span>
         <span class="name">${esc(m.model)}</span>
+        ${spec(m) ? `<span class="spec">${spec(m)}</span>` : ""}
         <span class="src">${esc(m.source)}${m.outlets > 1 ? ` · ${outlets(m.outlets)}` : ""}</span></a>`;
     const row = l => {
       if (!l.releases.length) return `<section class="prow quiet"><div class="pname"><h2>${esc(l.lab)}</h2></div><span class="none">No releases found in the last ${M.search_days} days</span></section>`;
@@ -818,6 +852,38 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     };
     li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
   });
+
+  // ---------- Videos: explainers matched to the news, then what AI creators are posting ----------
+  const VD = D.videos || { list: [], channels: 0 };
+  const VID = Object.fromEntries(VD.list.map(v => [v.id, v]));
+  function vidCard(v, withStory) {
+    return `<div class="vid"><a class="th" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">
+        <img loading="lazy" src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}" alt=""><span class="play">▶</span></a>
+      <a class="vt" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+      <span class="vm">${esc(v.channel)} · ${fmt(v.views)} views · ${ago(v.published)}</span>
+      ${withStory && v.explains && byId[v.explains.id] ? `<span class="vx">Explains <a href="${href([String(v.explains.id)])}">${esc(v.explains.kicker)}</a></span>` : ""}</div>`;
+  }
+  let vidShown = 12;
+  function renderVideos() {
+    const explaining = VD.list.filter(v => v.explains && byId[v.explains.id]);
+    const labs = VD.list.filter(v => v.lab && !v.explains).sort((a, b) => toDate(b.published) - toDate(a.published));
+    const rest = VD.list.filter(v => !v.lab && !(v.explains && byId[v.explains.id]));
+    $("videos-room").innerHTML = `
+      <div class="models-head">
+        <div class="eyebrow">Videos</div>
+        <h1 class="hello">Watch it explained</h1>
+        <p class="room-sub">New videos from ${VD.channels} AI channels on YouTube, matched to the stories they explain. Most watched first.</p>
+      </div>
+      ${explaining.length ? `<section class="vsec"><div class="deeper-h"><h2>Explaining the news</h2><span>${explaining.length} videos</span></div>
+        <div class="vids">${explaining.map(v => vidCard(v, true)).join("")}</div></section>` : ""}
+      <section class="vsec"><div class="deeper-h"><h2>Popular with AI creators</h2><span>last two weeks</span></div>
+        <div class="vids">${rest.slice(0, vidShown).map(v => vidCard(v, false)).join("")}</div>
+        ${rest.length > vidShown ? `<button class="more-stories" id="more-vids" type="button">More videos <small>${rest.length - vidShown} left</small></button>` : ""}</section>
+      ${labs.length ? `<section class="vsec"><div class="deeper-h"><h2>From the labs</h2><span>newest first</span></div>
+        <div class="vids">${labs.slice(0, 8).map(v => vidCard(v, false)).join("")}</div></section>` : ""}`;
+    const more = $("more-vids");
+    if (more) more.onclick = () => { const y = window.scrollY; vidShown += 12; renderVideos(); window.scrollTo({ top: y }); };
+  }
 
   // ---------- Repos: the most-starred AI projects on GitHub ----------
   const R = D.repos || { new: [], rising: [], top: [], topics: [], new_days: 30 };

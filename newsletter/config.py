@@ -121,6 +121,56 @@ MODELS_WINDOW_DAYS = 30
 LAUNCH_SEARCH_DAYS = 60
 HF_TRENDING_LIMIT = 20
 
+# Every model on the major APIs, with release dates, prices and context sizes (models.dev, the
+# catalog behind pi.dev/models). Each lab reads its own provider's list; where a provider also
+# hosts other labs' models, only names matching the lab's own families count.
+CATALOG_URL = "https://models.dev/api.json"
+CATALOG = {
+    "OpenAI": ("openai", None), "Anthropic": ("anthropic", None), "Google": ("google", None),
+    "xAI": ("xai", None), "Meta": ("meta", None), "DeepSeek": ("deepseek", None),
+    "Mistral": ("mistral", r"^(Mistral|Magistral|Devstral|Codestral|Ministral|Pixtral|Voxtral)"),
+    "Alibaba (Qwen)": ("alibaba", r"^(Qwen|QwQ|Wan)"), "Moonshot (Kimi)": ("moonshotai", r"^Kimi"),
+    "Zhipu (Z.ai)": ("zai", r"^GLM"), "MiniMax": ("minimax", r"^MiniMax"),
+    "NVIDIA": ("nvidia", r"^(Nemotron|Cosmos|Llama[- ]\S*Nemotron)"), "Microsoft": ("azure", r"^(Phi|MAI)"),
+}
+# Industry editions, dated snapshots and plumbing models aren't releases worth a card.
+CATALOG_SKIP = (r"\b(latest|healthcare|legal|finance|highspeed|contributor|customtools|exp|experimental|"
+                r"embed\w*|tts|transcribe|moderation|realtime|search|audio|\d{4}|\d{6,8})\b|\(")
+CATALOG_DAYS = 120
+
+# ---- Videos ----
+# Explainer videos from YouTube channels' public feeds (no API key). Seed channels below; a channel
+# that articles from several of our sources link to joins on its own (as "mixed"). Kinds: "creator"
+# posts about AI; "mixed" also posts other things, so its videos need an AI word in the title or a
+# match to a story; "lab" is a company's own channel, shown apart (its ads get millions of paid views).
+YOUTUBE_CHANNELS = [
+    ("NetworkChuck", "UC9x0AN7BWHpCDHSm9NiJFJQ", "mixed"), ("Fireship", "UCsBjURrPoezykLs9EqgamOA", "mixed"),
+    ("Two Minute Papers", "UCbfYPyITQ-7l4upoX8nvctg", "creator"), ("AI Explained", "UCNJ1Ymd5yFuUPtn21xtRbbw", "creator"),
+    ("Yannic Kilcher", "UCZHmQk67mSJgfCCTn7xBfew", "creator"), ("Matthew Berman", "UCawZsQWqfGSbCI5yjkdVkTA", "creator"),
+    ("Sam Witteveen", "UC55ODQSvARtgSyc8ThfiepQ", "creator"), ("Prompt Engineering", "UCDq7SjbgRKty5TgGafW8Clg", "creator"),
+    ("bycloud", "UCgfe2ooZD3VJPB6aJAnuQng", "creator"), ("Andrej Karpathy", "UCXUPKJO5MZQN11PqgIvyuvQ", "creator"),
+    ("Wes Roth", "UCqcbQf6yw5KzRoDDcZ_wBSw", "creator"), ("Matt Wolfe", "UChpleBmo18P08aKCIgti38g", "creator"),
+    ("The AI Daily Brief", "UCYdbiyFFbDr-vEgm_TqQhCA", "creator"), ("Cole Medin", "UCMwVTLZIRRUyyVrkjDpn4pA", "creator"),
+    ("IndyDevDan", "UC_x36zCEGilGpB1m-V4gmjg", "creator"), ("1littlecoder", "UCpV_X0VrL8-jg3t6wYGS-1g", "creator"),
+    ("AI Jason", "UCrXSVX9a1mj8l0CMLwKgMVw", "creator"), ("All About AI", "UCR9j1jqqB5Rse69wjUnbYwA", "creator"),
+    ("Latent Space", "UCxBcwypKK-W3GHd_RZ9FZrQ", "creator"), ("Umar Jamil", "UCtAcpQcYerN8xxZJYTfWBMw", "creator"),
+    ("Dwarkesh Patel", "UCXl4i9dYBrFOabk0xGmbkRA", "creator"), ("Machine Learning Street Talk", "UCMLtBahI5DMrt0NPvDSoIRQ", "creator"),
+    ("IBM Technology", "UCKWaEZ-_VweaEx1j62do_vQ", "mixed"), ("Google DeepMind", "UCP7jMXSY2xbc3KCAE0MHQ-A", "lab"),
+    ("Anthropic", "UCrDwWp7EBBv4NwvScIpBDOA", "lab"), ("OpenAI", "UCXZCJLdBC09xxGZ6gcdrc6A", "lab"),
+    ("TheAIGRID", "UCbY9xX3_jW5c2fjlZVBI4cg", "creator"), ("David Ondrej", "UCPGrgwfbkjTIgPoOh2q1BAg", "creator"),
+    ("Greg Isenberg", "UCPjNBjflYl0-HQtUvOx0Ibw", "mixed"), ("n8n", "UCiHVTkJtWSdc9N3h0nUGWLg", "lab"),
+]
+AI_WORDS_RE = (r"\b(AI|A\.I\.|LLMs?|GPT[\w.-]*|Claude|Gemini|Grok|Llama|Qwen|DeepSeek|Kimi|Mistral|agents?|agentic|"
+               r"model|OpenAI|Anthropic|DeepMind|Nvidia|n8n|Nod|MCP|RAG|neural|machine learning|chatbot|copilot|vibe cod\w*)\b")
+VIDEOS_DAYS = 14
+# A video explains a storyline when its embedding is this close to the storyline's (after removing
+# what all AI texts share), or the lower bar when it also names the same company, product or person.
+VIDEO_MATCH_SIM = 0.45
+VIDEO_NAME_MATCH_SIM = 0.36
+VIDEOS_PER_STORY = 3
+# A channel joins once videos from it are linked from articles of this many different sources.
+VIDEO_CHANNEL_MIN_CITERS = 2
+
 # ---- Repos page ----
 # The most-starred AI repositories on GitHub: new ones from the last REPOS_NEW_DAYS, and all-time.
 # GitHub's search can't OR topics together, so each topic is its own search and the results merge.

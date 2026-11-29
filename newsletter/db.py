@@ -131,6 +131,48 @@ CREATE TABLE IF NOT EXISTS repo_stars (
     stars INTEGER NOT NULL,
     PRIMARY KEY (name, day)
 );
+-- Latest models.dev snapshot for the tracked labs.
+CREATE TABLE IF NOT EXISTS catalog (
+    lab TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    released TEXT NOT NULL,
+    open_weights INTEGER,
+    input_cost REAL,
+    output_cost REAL,
+    context INTEGER,
+    fetched TEXT NOT NULL,
+    PRIMARY KEY (lab, model_id)
+);
+-- YouTube channels whose feeds are read: the seed list plus channels our sources keep linking to.
+CREATE TABLE IF NOT EXISTS yt_channels (
+    channel_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'creator',       -- creator | mixed | lab
+    origin TEXT NOT NULL DEFAULT 'seed',
+    added TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS videos (
+    id TEXT PRIMARY KEY,                        -- YouTube video id
+    channel_id TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
+    published TEXT NOT NULL,
+    views INTEGER,
+    thumbnail TEXT,
+    fetched TEXT NOT NULL,
+    embedding BLOB
+);
+-- YouTube videos linked from articles we read, for finding new channels.
+CREATE TABLE IF NOT EXISTS video_mentions (
+    video_id TEXT NOT NULL,
+    item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+    channel_id TEXT,
+    channel TEXT,
+    checked INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (video_id, item_id)
+);
 CREATE TABLE IF NOT EXISTS discovery (
     domain TEXT PRIMARY KEY,
     mentions INTEGER NOT NULL,

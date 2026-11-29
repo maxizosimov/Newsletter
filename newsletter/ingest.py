@@ -46,6 +46,15 @@ def outbound_domains(entry, own: str) -> set[str]:
     return {d for d in found if d and d != own and not d.endswith("." + own) and "." in d}
 
 
+YT_ID_RE = re.compile(r"(?:youtube\.com/(?:watch\?(?:[^\s\"'>]*&)?v=|embed/|live/)|youtu\.be/)([\w-]{11})")
+
+
+def videos_linked(entry, url: str) -> set[str]:
+    """YouTube videos an article links to (or is), for finding channels worth following."""
+    body = " ".join(c.get("value", "") for c in entry.get("content", [])) or entry.get("summary", "")
+    return set(YT_ID_RE.findall(body + " " + url))
+
+
 def parse_feed(source: sqlite3.Row, body: bytes) -> list[dict]:
     feed = feedparser.parse(body)
     items = []
@@ -74,7 +83,7 @@ def parse_feed(source: sqlite3.Row, body: bytes) -> list[dict]:
             links = {dom}
         items.append({
             "url": url, "title": title, "snippet": snippet, "publisher": publisher, "domain": dom,
-            "published": entry_time(e) or now_utc(), "links": links,
+            "published": entry_time(e) or now_utc(), "links": links, "videos": videos_linked(e, url),
         })
     return items
 
@@ -170,6 +179,8 @@ def run(conn: sqlite3.Connection) -> None:
                 added += 1
                 conn.executemany("INSERT OR IGNORE INTO links (item_id, domain) VALUES (?, ?)",
                                  [(cur.lastrowid, d) for d in it["links"]])
+                conn.executemany("INSERT OR IGNORE INTO video_mentions (video_id, item_id) VALUES (?, ?)",
+                                 [(v, cur.lastrowid) for v in it.get("videos", ())])
     prune(conn)
     conn.commit()
     print(f"ingest: {len(sources)} sources ({failed} failed), {added} new items")

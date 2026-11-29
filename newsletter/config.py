@@ -24,6 +24,10 @@ WINDOW_HOURS = 72
 RETENTION_DAYS = 30
 # An item joins a story when its average similarity to the story's items is at least this.
 CLUSTER_THRESHOLD = 0.84
+# A story only takes articles published within this many hours of its first one. Later coverage
+# starts a new story, which joins the same storyline as a new development if it is one; otherwise
+# an old story would soak up today's news and keep its old headline.
+STORY_SPAN_HOURS = 36
 # Stories at least this similar to a storyline are offered to the model as possible members.
 UMBRELLA_CANDIDATE_SIM = 0.74
 # Hugging Face daily papers: keep only the most upvoted.

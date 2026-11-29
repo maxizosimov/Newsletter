@@ -134,6 +134,19 @@ details.more summary:hover { color: var(--ink); }
 .p-body { min-width: 0; }
 .p-top { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 4px; font-size: 11.5px; }
 .p-when { color: var(--faint); font-variant-numeric: tabular-nums; }
+.p-ctx { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+/* How a storyline unfolded: its developments down a dated line, newest first. */
+.unfold { margin-top: 34px; }
+.unfold ol { list-style: none; margin: 8px 0 0; padding: 0; border-left: 2px solid var(--line-2); }
+.unfold li { position: relative; display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 10px 0 14px 18px; }
+.unfold li::before { content: ""; position: absolute; left: -7px; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+.unfold li:first-child::before { background: var(--accent); border-color: var(--accent); }
+.u-when { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.u-when small { display: block; color: var(--faint); font-size: 11.5px; }
+.unfold a b { font: 600 18px/1.2 Newsreader, Georgia, serif; }
+.unfold a p { margin: 3px 0 4px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.unfold a span { font-size: 12px; color: var(--faint); }
+.unfold a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .p-top .p-why-tag { margin-bottom: 0; }
 /* Just in: the newest of today's stories, arriving on a band at the top. */
 .justin { margin-top: 30px; }
@@ -311,6 +324,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   .p-k { font-size: 22px; }
   .story-why { font-size: 19px; }
   .cov li { grid-template-columns: 1fr; gap: 0; }
+  .unfold li { grid-template-columns: 1fr; gap: 2px; }
   .prow { grid-template-columns: 1fr; gap: 10px; }
   .tl-item { width: 128px; }
   .pname { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 8px; }
@@ -377,8 +391,12 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   // Today is what broke in the last 24 hours, plus anything still pulling in new outlets now.
   // Everything older waits under Earlier, grouped by day, for catching up.
   const ageH = t => (Date.now() - toDate(t)) / 36e5;
-  const broke = s => s.broke_at || s.first_seen;
-  const isToday = s => ageH(broke(s)) < 24 || (s.rising >= 3 && ageH(s.last_seen) < 12);
+  // A storyline is dated by its newest development: a story that adds something new, not another
+  // outlet repeating old news. On Today, a storyline that started earlier leads with what's new.
+  const latest = s => s.latest_at || s.broke_at || s.first_seen;
+  const isToday = s => ageH(latest(s)) < 24;
+  const updateOf = s => isToday(s) && (s.developments || []).length > 1 && ageH(s.broke_at) >= 24 ? s.developments[0] : null;
+  const shown = s => { const u = updateOf(s); return u ? { kicker: u.kicker || s.kicker, why: u.why || s.why, ctx: s.kicker } : { kicker: s.kicker, why: s.why }; };
   const TODAY = S.filter(isToday), EARLIER = S.filter(s => !isToday(s));
   const dayKey = t => { const d = toDate(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
   const dayName = t => {
@@ -388,8 +406,8 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     return d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
   };
   // Today's stories say how long ago they broke; older ones give their day.
-  const whenOf = s => !isToday(s) ? toDate(broke(s)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
-    : ageH(broke(s)) < 24 ? ago(broke(s)) : `Still developing · ${ago(s.last_seen)}`;
+  const whenOf = s => !isToday(s) ? toDate(latest(s)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
+    : updateOf(s) ? `New development · ${ago(latest(s))}` : ago(latest(s));
 
   $("updated").textContent = "Updated " + generated.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
 
@@ -420,10 +438,11 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   // One doorway into another story.
   function portal(s, path, opts = {}) {
     const why = opts.why ? `<span class="p-why-tag">${esc(opts.why)}</span>` : "";
+    const v = shown(s);
     const top = `<span class="p-top"><span class="p-when">${whenOf(s)}</span>${why}</span>`;
     const size = sizeWord(s) ? `<span class="size">${sizeWord(s)}</span>` : "";
     return `<li><a class="portal ${opts.lead ? "lead" : ""} ${seen.has(String(s.id)) ? "seen" : ""}" href="${href([...path, String(s.id)])}" style="--c:${color(s.layer)}">
-      <span class="p-body">${top}<span class="p-k">${esc(s.kicker)}</span><span class="p-s">${esc(s.why)}</span></span>
+      <span class="p-body">${top}<span class="p-k">${esc(v.kicker)}</span>${v.ctx ? `<span class="p-ctx">Part of: ${esc(v.ctx)}</span>` : ""}<span class="p-s">${esc(v.why)}</span></span>
       <span class="p-side">${size}<span>${outlets(s.outlets)}${s.rising ? ` · <span class="rise">+${s.rising}</span>` : ""}</span><span class="seen-l">seen</span><span class="go" aria-hidden="true">→</span></span>
     </a></li>`;
   }
@@ -459,7 +478,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     const part = hr < 12 ? "morning" : hr < 18 ? "afternoon" : "evening";
     const top = TODAY.slice(0, FRONT);
     const fields = D.layers.map(l => ({ ...l, n: S.filter(s => s.layer === l.key).length })).filter(l => l.n);
-    const justIn = [...TODAY].sort((a, b) => toDate(b.last_seen) - toDate(a.last_seen)).slice(0, 10);
+    const justIn = [...TODAY].sort((a, b) => toDate(latest(b)) - toDate(latest(a))).slice(0, 10);
     const catchup = EARLIER.length ? `<a class="catchup" href="#/earlier"><span><b>Catch up on earlier</b><span>${EARLIER.length} storylines from before the last 24 hours, by day</span></span><i>→</i></a>` : "";
     return {
       glow: top[0] ? top[0].layer : "models",
@@ -470,7 +489,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
              <p class="room-sub">${TODAY.length} storylines from the last 24 hours${D.filtered ? `, ${D.filtered} more skipped as noise` : ""}.</p>`
           : `<h1 class="hello">Quiet so far today.</h1><p class="quiet-day">Nothing new has broken in the last 24 hours yet.</p>`}
         ${justIn.length > 2 ? `<section class="justin"><div class="justin-h"><span class="live"></span><span class="eyebrow">Just in</span></div>
-          <div class="band">${justIn.map((s, i) => `<a class="ji" href="${href([String(s.id)])}" style="--c:${color(s.layer)};--i:${i}"><span class="ji-t">${ago(s.last_seen)} · ${outlets(s.outlets)}</span><span class="ji-k">${esc(s.kicker)}</span></a>`).join("")}</div></section>` : ""}
+          <div class="band">${justIn.map((s, i) => `<a class="ji" href="${href([String(s.id)])}" style="--c:${color(s.layer)};--i:${i}"><span class="ji-t">${ago(latest(s))}${updateOf(s) ? " · update" : ""}</span><span class="ji-k">${esc(shown(s).kicker)}</span></a>`).join("")}</div></section>` : ""}
         ${top.length ? `<section class="deeper" style="margin-top:30px">${endless(TODAY.map(s => ({ s })), [], FRONT, true)}</section>` : ""}
         ${catchup}
         <section class="fields"><span class="eyebrow">Or enter through a part of the stack</span>
@@ -484,10 +503,10 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   function earlierRoom(path) {
     const days = new Map();
     // One group per day for the last three days; anything that broke before that is one group.
-    for (const s of [...EARLIER].sort((a, b) => toDate(broke(b)) - toDate(broke(a)))) {
-      const old = ageH(broke(s)) >= 24 * 3;
-      const k = old ? "older" : dayKey(broke(s));
-      if (!days.has(k)) days.set(k, { name: old ? "Before that, still in the news" : dayName(broke(s)), list: [] });
+    for (const s of [...EARLIER].sort((a, b) => toDate(latest(b)) - toDate(latest(a)))) {
+      const old = ageH(latest(s)) >= 24 * 3;
+      const k = old ? "older" : dayKey(latest(s));
+      if (!days.has(k)) days.set(k, { name: old ? "Before that" : dayName(latest(s)), list: [] });
       days.get(k).list.push(s);
     }
     // Within a day, the biggest stories first (the list arrives sorted by heat).
@@ -550,6 +569,9 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
           <a class="btn primary" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(s.best.publisher)} <small>best source</small></a>
           ${s.broke.url !== s.best.url ? `<a class="btn" href="${esc(s.broke.url)}" target="_blank" rel="noopener">${esc(s.broke.publisher)} <small>broke it ${ago(s.broke.time)}</small></a>` : ""}
         </div>
+        ${(s.developments || []).length > 1 ? `<section class="unfold"><div class="deeper-h"><h2>How it unfolded</h2><span>${s.developments.length} developments</span></div>
+          <ol>${s.developments.map(d => `<li><span class="u-when">${toDate(d.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}<small>${ageH(d.at) < 24 ? ago(d.at) : ""}</small></span>
+            <a href="${esc(d.best.url)}" target="_blank" rel="noopener"><b>${esc(d.kicker)}</b><p>${esc(d.why)}</p><span>${outlets(d.outlets)} · read at ${esc(d.best.publisher)}</span></a></li>`).join("")}</ol></section>` : ""}
         ${s.angles.length > 1 ? `<details class="more"><summary>${s.angles.length} angles on this</summary>${s.angles.map(a => `
           <a class="angle" href="${esc(a.best.url)}" target="_blank" rel="noopener"><b>${esc(a.kicker)}</b><p>${esc(a.summary)}</p><span>${outlets(a.outlets)} · read at ${esc(a.best.publisher)}</span></a>`).join("")}</details>` : ""}
         <details class="more"><summary>All coverage (${s.coverage.length})</summary><ul class="cov">${s.coverage.map(c => `<li><span class="p">${esc(c.publisher)}</span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a></li>`).join("")}</ul></details>

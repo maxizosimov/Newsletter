@@ -123,7 +123,20 @@ def build(conn: sqlite3.Connection) -> dict:
         last_seen = datetime.fromisoformat(max(i["published"] for i in items))
         age_h = max(0.0, (now - last_seen).total_seconds() / 3600)
 
-        first = items[0]
+        # Who broke it: a stray older article clustered in shouldn't count, so skip the earliest tenth.
+        first = items[len(items) // 10]
+        # Each story is one development; when it broke is its own coverage minus stray early articles.
+        def broke_at(m):
+            its = m["items"]
+            return its[len(its) // 10]["published"][:16]
+        devs = sorted(({"kicker": m["row"]["kicker"], "why": m["row"]["summary"], "at": broke_at(m),
+                        "outlets": len(m["domains"]), "best": m["view"]["best"]}
+                       # A story the model judged a repeat of news already in the storyline isn't one.
+                       for m in members if m["row"]["development"] != 0),
+                      key=lambda d: d["at"], reverse=True)
+        if not devs:
+            devs = [{"kicker": lead["kicker"], "why": lead["summary"], "at": broke_at(members[0]),
+                     "outlets": len(members[0]["domains"]), "best": members[0]["view"]["best"]}]
         best = max(items, key=lambda i: (deep(i), -datetime.fromisoformat(i["published"]).timestamp()))
         statuses = {m["row"]["status"] for m in members}
         written = u is not None and u["written_n"] > 0 and len(members) > 1
@@ -153,8 +166,10 @@ def build(conn: sqlite3.Connection) -> dict:
             "_interest": max(m["row"]["interest"] or m["row"]["importance"] or 1 for m in members),
             "_fresh": 0.5 + 0.5 * math.exp(-age_h / 36),
             "first_seen": first["published"][:16],
-            # When the story broke: a stray older article clustered in shouldn't make it look days old.
-            "broke_at": items[len(items) // 10]["published"][:16],
+            "broke_at": devs[-1]["at"],
+            # The newest development first; the page dates a storyline by it.
+            "developments": devs[:8],
+            "latest_at": devs[0]["at"],
             "last_seen": iso(last_seen),
             "broke": {**link(first), "fast": round(outlets[first["domain"]]["fast"], 2) if first["domain"] in outlets else None},
             "best": link(best),

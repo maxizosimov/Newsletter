@@ -132,6 +132,29 @@ details.more summary:hover { color: var(--ink); }
 .portal:hover { padding-left: 6px; }
 .portal:focus-visible { outline: none; }
 .p-body { min-width: 0; }
+.p-top { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 4px; font-size: 11.5px; }
+.p-when { color: var(--faint); font-variant-numeric: tabular-nums; }
+.p-top .p-why-tag { margin-bottom: 0; }
+/* Just in: the newest of today's stories, arriving on a band at the top. */
+.justin { margin-top: 30px; }
+.justin-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.justin-h .live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); animation: live 2s infinite; }
+@keyframes live { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.band { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.ji { flex: none; width: 230px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; border-radius: 12px; border: 1px solid var(--line); border-top: 3px solid var(--c); background: var(--paper);
+  animation: roll-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms); transition: border-color .15s, transform .15s; }
+.ji:hover { border-color: var(--ink); border-top-color: var(--c); transform: translateY(-2px); }
+.ji-t { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ji-k { font: 600 17px/1.2 Newsreader, Georgia, serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@keyframes roll-in { from { opacity: 0; transform: translateX(-18px); } }
+.catchup { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--paper); }
+.catchup:hover { border-color: var(--ink); }
+.catchup b { font: 600 20px/1.2 Newsreader, Georgia, serif; }
+.catchup span { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
+.catchup i { font-style: normal; font-size: 18px; color: var(--muted); }
+.day-group { margin-top: 40px; }
+.quiet-day { margin-top: 30px; font-size: 15px; color: var(--muted); }
 .p-why-tag { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--c); margin-bottom: 4px; }
 .p-k { display: block; font: 600 26px/1.15 Newsreader, Georgia, serif; letter-spacing: -0.012em; text-wrap: balance; }
 .p-s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-size: 14px; color: var(--muted); text-wrap: pretty; }
@@ -201,22 +224,63 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 .nav .count { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--open); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
 .view[hidden] { display: none; }
 
-/* ---------- Arranging providers ---------- */
-.arrange { margin-top: 22px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+/* ---------- Models: lab names open a timeline ---------- */
+.models-tools { margin-top: 22px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .btn { font: 500 13px/1 Inter, sans-serif; color: var(--ink-2); background: var(--paper); border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
 .btn:hover { border-color: var(--ink); }
 .btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn.quiet { border-color: transparent; background: none; color: var(--muted); }
-.arrange .hint { font-size: 12.5px; color: var(--faint); }
-.move { display: none; gap: 4px; align-items: center; }
-.board.arranging .move { display: flex; }
-.board.arranging .prow { grid-template-columns: 190px minmax(0, 1fr); }
-.board.arranging .strip { pointer-events: none; opacity: .55; }
-.grip { cursor: grab; touch-action: none; user-select: none; font-size: 16px; line-height: 1; color: var(--muted); padding: 4px 6px; border-radius: 6px; }
-.grip:active { cursor: grabbing; }
-.move button { font: 600 12px/1 Inter, sans-serif; width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-2); cursor: pointer; }
-.move button:disabled { opacity: .35; cursor: default; }
-.prow.dragging { background: var(--raised); box-shadow: var(--shadow); border-radius: 10px; position: relative; z-index: 2; }
+.btn.quiet:hover { color: var(--ink); }
+button.pname { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 4px 8px 6px; margin: -4px -8px 0; border-radius: 10px; }
+button.pname:hover { background: var(--raised); }
+button.pname:focus-visible { outline: 2px solid var(--line-2); }
+.tl-hint { margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.tl-hint::after { content: " →"; }
+.prow.open .tl-hint::after { content: " ↑"; }
+.older { flex: none; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 16px; border-radius: 12px; border: 1px dashed var(--line-2); background: none; font: 600 13px/1.2 Inter, sans-serif; color: var(--muted); cursor: pointer; text-align: left; }
+.older small { font-weight: 500; font-size: 11.5px; color: var(--faint); }
+.older:hover { border-color: var(--ink); color: var(--ink); }
+/* The timeline: releases placed by date on one line, labels stacked so they never overlap. */
+.tl { position: relative; min-height: 120px; }
+.tl-axis { position: absolute; left: 0; right: 0; top: 24px; height: 2px; background: var(--line-2); border-radius: 2px; }
+.tl-tick { position: absolute; top: 0; font-size: 11px; color: var(--faint); transform: translateX(-50%); white-space: nowrap; }
+.tl-tick::after { content: ""; position: absolute; left: 50%; top: 18px; width: 1px; height: 8px; background: var(--line-2); }
+.tl-now { position: absolute; top: 17px; right: 0; width: 2px; height: 16px; background: var(--ink); border-radius: 2px; }
+.tl-dot { position: absolute; top: 19px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); border: 2px solid var(--muted); }
+.tl-dot.cur { background: var(--ink); border-color: var(--ink); }
+.tl-dot.new { background: var(--open); border-color: var(--open); }
+.tl-stem { position: absolute; z-index: 0; top: 31px; width: 1px; background: var(--line-2); }
+.tl-item { position: absolute; z-index: 1; width: 146px; padding: 7px 10px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); display: flex; flex-direction: column; gap: 2px; transition: border-color .15s; }
+.tl-item:hover { border-color: var(--ink); }
+.tl-item .when { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-item .name { font: 600 15.5px/1.15 Newsreader, Georgia, serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-item.old { background: var(--bg); }
+.tl-item.old .name { color: var(--muted); font-weight: 500; }
+.tl-item.new { border-color: color-mix(in srgb, var(--open) 55%, transparent); }
+/* Arrange providers: a list you drag, or rebuild by tapping names in order. */
+dialog.sheet { width: min(440px, calc(100vw - 32px)); max-height: min(720px, calc(100vh - 48px)); padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blur(2px); }
+.sheet-in { display: flex; flex-direction: column; max-height: inherit; }
+.sheet-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px 4px; }
+.sheet-h h3 { margin: 0; font: 600 22px/1.1 Newsreader, Georgia, serif; }
+.sheet-p { margin: 0; padding: 0 20px 12px; font-size: 13px; color: var(--muted); }
+.sheet-body { overflow-y: auto; padding: 0 20px 8px; outline: none; }
+.olist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.olist li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 14.5px; font-weight: 500; user-select: none; cursor: grab; }
+.olist li .pos { width: 20px; font: 500 14px/1 Newsreader, Georgia, serif; color: var(--faint); font-variant-numeric: tabular-nums; }
+.olist li .nm { flex: 1; }
+.olist li .grip { touch-action: none; color: var(--faint); font-size: 16px; padding: 2px 4px; cursor: grab; }
+.olist li .rm { all: unset; cursor: pointer; color: var(--faint); font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.olist li .rm:hover { color: var(--ink); background: var(--raised); }
+.olist li.dragging { border-color: var(--ink); box-shadow: var(--shadow); background: var(--paper); cursor: grabbing; }
+.olist .empty { padding: 14px; border: 1px dashed var(--line-2); border-radius: 10px; font-size: 13px; color: var(--faint); text-align: center; cursor: default; }
+.pool-h { margin: 16px 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.pool { display: flex; flex-wrap: wrap; gap: 6px; }
+.pool button { font: 500 13.5px/1 Inter, sans-serif; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+.pool button:hover { border-color: var(--ink); }
+.pool button::before { content: "+ "; color: var(--faint); }
+.sheet-f { display: flex; gap: 6px; align-items: center; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.sheet-f .sp { flex: 1; }
 
 /* ---------- Repos: the most-starred AI projects on GitHub ---------- */
 .tabs { margin-top: 26px; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--raised); }
@@ -239,15 +303,19 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   .bar-in, .room, .models-wrap, .repos-wrap { padding-left: 16px; padding-right: 16px; }
   .room { padding-top: 28px; }
   .upd, .keys { display: none; }
+  .mark { font-size: 17px; white-space: nowrap; }
+  .nav a { padding: 6px 9px; font-size: 13px; }
+  .ji { width: 200px; }
   .portal { grid-template-columns: 24px 1fr; }
   .p-side { display: none; }
   .p-k { font-size: 22px; }
   .story-why { font-size: 19px; }
   .cov li { grid-template-columns: 1fr; gap: 0; }
   .prow { grid-template-columns: 1fr; gap: 10px; }
+  .tl-item { width: 128px; }
   .pname { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 8px; }
   .card { width: 168px; }
-  .board.arranging .prow { grid-template-columns: 1fr; }
+  button.pname { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 8px; }
   .repo { grid-template-columns: 24px minmax(0, 1fr); }
   .repo .stars { grid-column: 2; text-align: left; }
   .repo .stars small { display: inline; margin-left: 8px; }
@@ -259,7 +327,7 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 <div class="ambient" id="ambient"></div>
 <header class="bar"><div class="bar-in">
   <a class="mark" href="#/">AI Brief</a>
-  <nav class="nav"><a href="#/" id="nav-news">News</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a></nav>
+  <nav class="nav"><a href="#/" id="nav-today">Today</a><a href="#/earlier" id="nav-earlier">Earlier</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a></nav>
   <span class="upd" id="updated"></span>
 </div></header>
 
@@ -268,6 +336,17 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   <div class="view" id="view-models" hidden><div class="models-wrap" id="models-room"></div></div>
   <div class="view" id="view-repos" hidden><div class="repos-wrap" id="repos-room"></div></div>
 </main>
+
+<dialog class="sheet" id="arrange-dlg" aria-labelledby="arrange-title"><div class="sheet-in">
+  <div class="sheet-h"><h3 id="arrange-title">Arrange providers</h3></div>
+  <p class="sheet-p">Drag to reorder, or start over and tap providers in the order you want. Saved in this browser.</p>
+  <div class="sheet-body">
+    <ol class="olist" id="olist"></ol>
+    <div id="pool-wrap" hidden><div class="pool-h">Tap to add next</div><div class="pool" id="pool"></div></div>
+  </div>
+  <div class="sheet-f"><button class="btn quiet" type="button" id="dlg-clear">Start over</button><button class="btn quiet" type="button" id="dlg-default">Default</button>
+    <span class="sp"></span><button class="btn" type="button" id="dlg-cancel">Cancel</button><button class="btn on" type="button" id="dlg-save">Save</button></div>
+</div></dialog>
 
 <script id="data" type="application/json">{{ data | tojson }}</script>
 <script>
@@ -295,6 +374,23 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   const sizeWord = s => s.outlets >= 25 ? "Huge" : s.outlets >= 12 ? "Big" : s.outlets >= 6 ? "Notable" : "";
   const FRONT = 7;
 
+  // Today is what broke in the last 24 hours, plus anything still pulling in new outlets now.
+  // Everything older waits under Earlier, grouped by day, for catching up.
+  const ageH = t => (Date.now() - toDate(t)) / 36e5;
+  const broke = s => s.broke_at || s.first_seen;
+  const isToday = s => ageH(broke(s)) < 24 || (s.rising >= 3 && ageH(s.last_seen) < 12);
+  const TODAY = S.filter(isToday), EARLIER = S.filter(s => !isToday(s));
+  const dayKey = t => { const d = toDate(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+  const dayName = t => {
+    const d = toDate(t), y = new Date(); y.setDate(y.getDate() - 1);
+    if (dayKey(t) === dayKey(new Date().toISOString())) return "Today";
+    if (dayKey(t) === dayKey(y.toISOString())) return "Yesterday";
+    return d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+  };
+  // Today's stories say how long ago they broke; older ones give their day.
+  const whenOf = s => !isToday(s) ? toDate(broke(s)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
+    : ageH(broke(s)) < 24 ? ago(broke(s)) : `Still developing · ${ago(s.last_seen)}`;
+
   $("updated").textContent = "Updated " + generated.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
 
   // Stories you've already stepped into are marked, so going deeper keeps showing you something new.
@@ -311,7 +407,7 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
     return { view: "news", path: h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent) };
   };
   const href = path => "#/" + path.map(encodeURIComponent).join("/");
-  const label = seg => seg.startsWith("L:") ? (LAYER[seg.slice(2)]?.name || seg.slice(2)) : (byId[seg]?.kicker || "Story");
+  const label = seg => seg === "earlier" ? "Earlier" : seg.startsWith("L:") ? (LAYER[seg.slice(2)]?.name || seg.slice(2)) : (byId[seg]?.kicker || "Story");
 
   function trail(path) {
     const crumbs = [`<a href="#/">Today</a>`];
@@ -324,9 +420,10 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   // One doorway into another story.
   function portal(s, path, opts = {}) {
     const why = opts.why ? `<span class="p-why-tag">${esc(opts.why)}</span>` : "";
+    const top = `<span class="p-top"><span class="p-when">${whenOf(s)}</span>${why}</span>`;
     const size = sizeWord(s) ? `<span class="size">${sizeWord(s)}</span>` : "";
     return `<li><a class="portal ${opts.lead ? "lead" : ""} ${seen.has(String(s.id)) ? "seen" : ""}" href="${href([...path, String(s.id)])}" style="--c:${color(s.layer)}">
-      <span class="p-body">${why}<span class="p-k">${esc(s.kicker)}</span><span class="p-s">${esc(s.why)}</span></span>
+      <span class="p-body">${top}<span class="p-k">${esc(s.kicker)}</span><span class="p-s">${esc(s.why)}</span></span>
       <span class="p-side">${size}<span>${outlets(s.outlets)}${s.rising ? ` · <span class="rise">+${s.rising}</span>` : ""}</span><span class="seen-l">seen</span><span class="go" aria-hidden="true">→</span></span>
     </a></li>`;
   }
@@ -348,7 +445,7 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
     const next = stream.queue.slice(stream.shown, stream.shown + STEP);
     stream.shown += next.length;
     $("stream").insertAdjacentHTML("beforeend", next.map(q => portal(q.s, stream.path, { why: q.why })).join(""));
-    $("more-stories").outerHTML = moreButton() || `<p class="stream-end">That's everything from the last ${D.window_hours / 24} days.</p>`;
+    $("more-stories").outerHTML = moreButton() || `<p class="stream-end">That's all of them${stream.path.length ? "" : ` from today. <a href="#/earlier">Catch up on earlier →</a>`}</p>`;
     watchMore();
   }
   // Scrolling near the end loads the next few; the button works too.
@@ -358,22 +455,52 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 
   // ---------- Rooms ----------
   function frontRoom() {
-    const hr = generated.getHours();
+    const hr = new Date().getHours();
     const part = hr < 12 ? "morning" : hr < 18 ? "afternoon" : "evening";
-    const top = S.slice(0, FRONT);
+    const top = TODAY.slice(0, FRONT);
     const fields = D.layers.map(l => ({ ...l, n: S.filter(s => s.layer === l.key).length })).filter(l => l.n);
+    const justIn = [...TODAY].sort((a, b) => toDate(b.last_seen) - toDate(a.last_seen)).slice(0, 10);
+    const catchup = EARLIER.length ? `<a class="catchup" href="#/earlier"><span><b>Catch up on earlier</b><span>${EARLIER.length} storylines from before the last 24 hours, by day</span></span><i>→</i></a>` : "";
     return {
       glow: top[0] ? top[0].layer : "models",
       html: `${trail([])}
-        <div class="eyebrow">${generated.toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"})}</div>
-        <h1 class="hello">${["One", "Two", "Three", "Four", "Five", "Six", "Seven"][top.length - 1] || top.length} things this ${part}. <em>Step into any of them.</em></h1>
-        <p class="room-sub">${S.length} storylines from ${D.sources.outlets} outlets${D.filtered ? `, ${D.filtered} more skipped as noise` : ""}.</p>
-        <section class="deeper" style="margin-top:34px">${endless(S.map(s => ({ s })), [], FRONT, true)}</section>
+        <div class="eyebrow">${new Date().toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"})}</div>
+        ${top.length
+          ? `<h1 class="hello">${["One", "Two", "Three", "Four", "Five", "Six", "Seven"][top.length - 1] || top.length} things this ${part}. <em>Step into any of them.</em></h1>
+             <p class="room-sub">${TODAY.length} storylines from the last 24 hours${D.filtered ? `, ${D.filtered} more skipped as noise` : ""}.</p>`
+          : `<h1 class="hello">Quiet so far today.</h1><p class="quiet-day">Nothing new has broken in the last 24 hours yet.</p>`}
+        ${justIn.length > 2 ? `<section class="justin"><div class="justin-h"><span class="live"></span><span class="eyebrow">Just in</span></div>
+          <div class="band">${justIn.map((s, i) => `<a class="ji" href="${href([String(s.id)])}" style="--c:${color(s.layer)};--i:${i}"><span class="ji-t">${ago(s.last_seen)} · ${outlets(s.outlets)}</span><span class="ji-k">${esc(s.kicker)}</span></a>`).join("")}</div></section>` : ""}
+        ${top.length ? `<section class="deeper" style="margin-top:30px">${endless(TODAY.map(s => ({ s })), [], FRONT, true)}</section>` : ""}
+        ${catchup}
         <section class="fields"><span class="eyebrow">Or enter through a part of the stack</span>
           <div class="fields-list">${fields.map(l => `<a class="field" href="${href(["L:" + l.key])}" style="--c:${color(l.key)}">${esc(l.name)}<small>${l.n}</small></a>`).join("")}</div>
         </section>
         <div class="foot"><span>Reading ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model.</span>
           <span class="keys"><kbd>1</kbd>–<kbd>7</kbd> step in · <kbd>Esc</kbd> step back</span></div>`,
+    };
+  }
+
+  function earlierRoom(path) {
+    const days = new Map();
+    // One group per day for the last three days; anything that broke before that is one group.
+    for (const s of [...EARLIER].sort((a, b) => toDate(broke(b)) - toDate(broke(a)))) {
+      const old = ageH(broke(s)) >= 24 * 3;
+      const k = old ? "older" : dayKey(broke(s));
+      if (!days.has(k)) days.set(k, { name: old ? "Before that, still in the news" : dayName(broke(s)), list: [] });
+      days.get(k).list.push(s);
+    }
+    // Within a day, the biggest stories first (the list arrives sorted by heat).
+    const heat = new Map(S.map((s, i) => [s.id, i]));
+    return {
+      glow: EARLIER[0] ? EARLIER[0].layer : "models",
+      html: `${trail(path)}
+        <div class="eyebrow">Catching up</div>
+        <h1 class="hello">Earlier</h1>
+        <p class="room-sub">${EARLIER.length ? `${EARLIER.length} storylines from before the last 24 hours, newest day first. Still worth knowing, no longer the news.` : "Nothing older yet."}</p>
+        ${[...days.values()].map(d => `<section class="day-group"><div class="deeper-h"><h2>${esc(d.name)}</h2><span>${d.list.length} stor${d.list.length === 1 ? "y" : "ies"}</span></div>
+          ${portals(d.list.sort((a, b) => heat.get(a.id) - heat.get(b.id)), path)}</section>`).join("")}
+        <a class="catchup" href="#/"><span><b>Back to today</b><span>${TODAY.length} storylines from the last 24 hours</span></span><i>→</i></a>`,
     };
   }
 
@@ -407,7 +534,7 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
     const queue = [
       ...doors.map(d => ({ s: byId[d.id], why: d.why })),
       ...unseenFirst(rest.filter(o => o.layer === s.layer).map(o => ({ s: o, why: `More in ${LAYER[o.layer]?.name || o.layer}` }))),
-      ...unseenFirst(rest.filter(o => o.layer !== s.layer).map(o => ({ s: o, why: "Also today" }))),
+      ...unseenFirst(rest.filter(o => o.layer !== s.layer).map(o => ({ s: o, why: isToday(o) ? "Also today" : "Earlier" }))),
     ];
     const max = Math.max(1, ...s.momentum);
     const spark = `<span class="spark" title="Outlets joining, ${D.bucket_hours}h slots">${s.momentum.map((v, i) => `<i class="${i >= s.momentum.length - 2 ? "now" : ""}" style="height:${Math.max(1, v / max * 16)}px"></i>`).join("")}</span>`;
@@ -434,6 +561,7 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
 
   function roomFor(path) {
     if (!path.length) return frontRoom();
+    if (path.length === 1 && path[0] === "earlier") return earlierRoom(path);
     const last = path.at(-1);
     if (last.startsWith("L:")) return fieldRoom(last.slice(2), path);
     const s = byId[last];
@@ -445,9 +573,10 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   let current = null, busy = null;
   function go(state) {
     const prevDepth = current ? current.path.length : 0;
-    for (const v of ["news", "models", "repos"]) {
-      $("view-" + v).hidden = state.view !== v;
-      if (state.view === v) $("nav-" + v).setAttribute("aria-current", "page"); else $("nav-" + v).removeAttribute("aria-current");
+    for (const v of ["news", "models", "repos"]) $("view-" + v).hidden = state.view !== v;
+    const tab = state.view !== "news" ? state.view : state.path[0] === "earlier" ? "earlier" : "today";
+    for (const t of ["today", "earlier", "models", "repos"]) {
+      if (t === tab) $("nav-" + t).setAttribute("aria-current", "page"); else $("nav-" + t).removeAttribute("aria-current");
     }
     const first = !current || current.view !== "news" || state.view !== "news";
     current = state;
@@ -499,117 +628,174 @@ details.hf summary span { font-size: 12.5px; color: var(--faint); }
   let seenModels = null;
   try { const raw = localStorage.getItem("seenModels"); if (raw) seenModels = new Set(JSON.parse(raw)); } catch {}
   const isNew = m => seenModels ? !seenModels.has(m.key) : (Date.now() - toDate(m.date)) < 7 * 864e5;
-  const fresh = allReleases.filter(isNew);
+  const fresh = allReleases.filter(m => m.current && isNew(m));
   if (fresh.length) $("nav-models").insertAdjacentHTML("beforeend", `<span class="count" id="models-count">${fresh.length}</span>`);
 
   // Your own order of providers, kept in this browser. Labs you haven't placed (new ones) follow,
   // in the default order: latest release first, quiet labs last.
-  let labOrder = null, arranging = false;
+  let labOrder = null;
   try { const raw = localStorage.getItem("labOrder"); if (raw) labOrder = JSON.parse(raw); } catch {}
+  const defaultOrder = () => [...M.labs.filter(l => l.releases.length), ...M.labs.filter(l => !l.releases.length)];
   function ordered() {
-    const byDefault = [...M.labs.filter(l => l.releases.length), ...M.labs.filter(l => !l.releases.length)];
+    const byDefault = defaultOrder();
     if (!labOrder) return byDefault;
     const at = name => { const i = labOrder.indexOf(name); return i < 0 ? labOrder.length : i; };
     return byDefault.map((l, i) => [l, i]).sort((a, b) => at(a[0].lab) - at(b[0].lab) || a[1] - b[1]).map(x => x[0]);
   }
-  function saveOrder(board) {
-    labOrder = [...board.querySelectorAll(".prow")].map(r => r.dataset.lab);
-    try { localStorage.setItem("labOrder", JSON.stringify(labOrder)); } catch {}
-    if (!$("arrange-reset")) $("arrange-btn").insertAdjacentHTML("afterend", `<button class="btn quiet" id="arrange-reset" type="button">Reset order</button>`);
-    $("arrange-reset").onclick = resetOrder;
-    syncArrows(board);
-  }
-  function resetOrder() {
-    labOrder = null; try { localStorage.removeItem("labOrder"); } catch {}
-    renderModels();
-  }
-  function syncArrows(board) {
-    const rows = [...board.querySelectorAll(".prow")];
-    rows.forEach((r, i) => { r.querySelector('[data-step="-1"]').disabled = i === 0; r.querySelector('[data-step="1"]').disabled = i === rows.length - 1; });
-  }
-  function wireArrange() {
-    const board = $("models-room").querySelector(".board");
-    const setMode = on => {
-      arranging = on;
-      board.classList.toggle("arranging", on);
-      $("arrange-btn").classList.toggle("on", on);
-      $("arrange-btn").textContent = on ? "Done" : "Arrange providers";
-      $("arrange-hint").hidden = !on;
-    };
-    $("arrange-btn").onclick = () => setMode(!arranging);
-    if ($("arrange-reset")) $("arrange-reset").onclick = resetOrder;
-    setMode(arranging);
-    syncArrows(board);
-    board.addEventListener("click", e => {
-      const b = e.target.closest("button[data-step]"); if (!b) return;
-      const row = b.closest(".prow");
-      const other = b.dataset.step === "-1" ? row.previousElementSibling : row.nextElementSibling;
-      if (!other) return;
-      if (b.dataset.step === "-1") other.before(row); else other.after(row);
-      saveOrder(board);
-      b.focus();
-    });
-    // Dragging by the handle works with a mouse, a pen or a finger.
-    board.addEventListener("pointerdown", e => {
-      const grip = e.target.closest(".grip"); if (!grip || !arranging) return;
-      e.preventDefault();
-      const row = grip.closest(".prow");
-      row.classList.add("dragging");
-      grip.setPointerCapture(e.pointerId);
-      const move = ev => {
-        for (const other of board.querySelectorAll(".prow:not(.dragging)")) {
-          const r = other.getBoundingClientRect();
-          if (ev.clientY > r.top && ev.clientY < r.bottom) {
-            if (ev.clientY < r.top + r.height / 2) other.before(row); else other.after(row);
-            break;
-          }
-        }
-      };
-      const up = () => {
-        row.classList.remove("dragging");
-        grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up);
-        saveOrder(board);
-      };
-      grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
-    });
-  }
+  const labNamed = name => M.labs.find(l => l.lab === name);
+  const opened = new Set();   // labs showing their whole timeline
+  let newKeys = new Set();
 
-  function renderModels() {
-    const shown = new Set(fresh.map(m => m.key));
+  // A lab's whole history on one date line. Labels drop into lanes below the line so they never
+  // overlap, however many releases land on the same day.
+  function drawTimeline(el) {
+    const l = labNamed(el.dataset.lab), W = el.clientWidth;
+    if (!l || !W) return;
+    const rel = [...l.releases].sort((a, b) => toDate(a.date) - toDate(b.date));
+    const LABEL = W < 500 ? 128 : 146, GAP = 8, LANE = 58, TOP = 44;
+    const t0 = toDate(rel[0].date) - 4 * 864e5, t1 = Date.now();
+    const span = Math.max(1, W - LABEL);
+    const x = t => Math.round((toDate(t) - t0) / (t1 - t0) * span);
+    const ends = [];
+    const placed = rel.map(m => {
+      const px = x(m.date);
+      let lane = ends.findIndex(e => px >= e + GAP);
+      if (lane < 0) { lane = ends.length; ends.push(0); }
+      ends[lane] = px + LABEL;
+      return { m, px, lane };
+    });
+    const ticks = [];
+    for (let d = new Date(t0); d <= t1; d.setDate(d.getDate() + 1)) {
+      if (d.getDate() === 1) ticks.push(`<span class="tl-tick" style="left:${x(d.toISOString().slice(0, 16))}px">${d.toLocaleDateString([], { month: "short" })}</span>`);
+    }
+    el.style.height = (TOP + ends.length * LANE + 4) + "px";
+    el.innerHTML = `<div class="tl-axis"></div>${ticks.join("")}<span class="tl-now" title="Today"></span>
+      ${placed.map(({ m, px, lane }) => {
+        const cls = newKeys.has(m.key) ? "new" : m.current ? "cur" : "";
+        return `<span class="tl-stem" style="left:${px}px;height:${TOP - 31 + lane * LANE}px"></span>
+        <span class="tl-dot ${cls}" style="left:${px}px"></span>
+        <a class="tl-item ${m.current ? "" : "old"} ${newKeys.has(m.key) ? "new" : ""}" style="left:${px}px;top:${TOP + lane * LANE}px" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}">
+          <span class="when">${day(m.date)}${m.current ? "" : " · older"}</span><span class="name">${esc(m.model)}</span></a>`;
+      }).join("")}`;
+  }
+  let resizeT = null;
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => document.querySelectorAll("#models-room .tl").forEach(drawTimeline), 120); });
+
+  function paintModels() {
     const labs = ordered();
-    const card = (m, i) => `<a class="card ${i === 0 ? "latest-one" : ""} ${shown.has(m.key) ? "is-new" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}">
-        <span class="when">${day(m.date)}${shown.has(m.key) ? `<span class="newtag">NEW</span>` : m.open ? `<span class="ow">open</span>` : ""}</span>
+    const card = (m, i) => `<a class="card ${i === 0 ? "latest-one" : ""} ${newKeys.has(m.key) ? "is-new" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}">
+        <span class="when">${day(m.date)}${newKeys.has(m.key) ? `<span class="newtag">NEW</span>` : m.open ? `<span class="ow">open</span>` : ""}</span>
         <span class="name">${esc(m.model)}</span>
         <span class="src">${esc(m.source)}${m.outlets > 1 ? ` · ${outlets(m.outlets)}` : ""}</span></a>`;
+    const row = l => {
+      if (!l.releases.length) return `<section class="prow quiet"><div class="pname"><h2>${esc(l.lab)}</h2></div><span class="none">No releases found in the last ${M.search_days} days</span></section>`;
+      const cur = l.releases.filter(m => m.current), older = l.releases.length - cur.length, open = opened.has(l.lab);
+      return `<section class="prow ${open ? "open" : ""}">
+        <button class="pname" type="button" data-toggle="${esc(l.lab)}" aria-expanded="${open}">
+          <h2>${esc(l.lab)}</h2><span class="tags">${cc(l.country)}${l.open ? "open weights" : ""}</span>
+          <span class="latest">latest ${ago(l.releases[0].date)}</span>
+          <span class="tl-hint">${open ? "Back to latest" : `Timeline · ${l.releases.length} release${l.releases.length === 1 ? "" : "s"}`}</span></button>
+        ${open ? `<div class="tl" data-lab="${esc(l.lab)}"></div>`
+          : `<div class="strip">${cur.map(card).join("")}${older ? `<button class="older" type="button" data-toggle="${esc(l.lab)}">+${older} earlier<small>See the timeline</small></button>` : ""}</div>`}
+      </section>`;
+    };
     $("models-room").innerHTML = `
       <div class="models-head">
         <div class="eyebrow">Model releases</div>
         <h1 class="hello">What the labs shipped</h1>
-        <p class="room-sub">Each lab on its own row, newest release on the left. Found in launch coverage from the last ${M.search_days} days and kept from then on.</p>
-        <div class="arrange"><button class="btn" id="arrange-btn" type="button">Arrange providers</button>
-          ${labOrder ? `<button class="btn quiet" id="arrange-reset" type="button">Reset order</button>` : ""}
-          <span class="hint" id="arrange-hint" hidden>Drag a provider by its handle, or use the arrows. Saved in this browser.</span></div>
-        ${fresh.length ? `<div class="newsum">${fresh.length} new since your last visit: ${fresh.slice(0, 3).map(m => esc(m.model)).join(", ")}${fresh.length > 3 ? "…" : ""}</div>` : ""}
+        <p class="room-sub">Each lab's current models, newest on the left; a model drops off once a newer version of it ships. Open a lab for its whole timeline. Found in launch coverage from the last ${M.search_days} days and kept from then on.</p>
+        <div class="models-tools"><button class="btn" id="arrange-btn" type="button">Arrange providers</button></div>
+        ${newKeys.size ? `<div class="newsum">${newKeys.size} new since your last visit: ${[...newKeys].slice(0, 3).map(k => esc(allReleases.find(m => m.key === k).model)).join(", ")}${newKeys.size > 3 ? "…" : ""}</div>` : ""}
       </div>
-      <div class="board">
-        ${labs.map(l => `<section class="prow ${l.releases.length ? "" : "quiet"}" data-lab="${esc(l.lab)}">
-          <div class="pname"><span class="move"><span class="grip" title="Drag to move" aria-hidden="true">⠿</span>
-              <button type="button" data-step="-1" aria-label="Move ${esc(l.lab)} up">↑</button><button type="button" data-step="1" aria-label="Move ${esc(l.lab)} down">↓</button></span>
-            <h2>${esc(l.lab)}</h2>${l.releases.length ? `<span class="tags">${cc(l.country)}${l.open ? "open weights" : ""}</span><span class="latest">latest ${ago(l.releases[0].date)}</span>` : ""}</div>
-          ${l.releases.length ? `<div class="strip">${l.releases.map(card).join("")}</div>` : `<span class="none">No releases found in the last ${M.search_days} days</span>`}
-        </section>`).join("")}
-      </div>
+      <div class="board">${labs.map(row).join("")}</div>
       <details class="hf"><summary><b>Trending on Hugging Face</b><span>${M.trending.length} models developers are downloading now</span></summary>
         ${M.trending.map(t => `<a class="hfrow" href="https://huggingface.co/${esc(t.id)}" target="_blank" rel="noopener">
           <span class="r">${t.rank}</span><span><span class="n">${esc(t.name)}</span><small>${esc(t.org)}</small> ${cc(t.country)}</span><span class="side">♥ ${fmt(t.likes)}</span></a>`).join("")}
       </details>`;
-    wireArrange();
+    $("models-room").querySelectorAll(".tl").forEach(drawTimeline);
     // Strips that fit don't need the fade hinting at more to the right.
     $("models-room").querySelectorAll(".strip").forEach(s => s.classList.toggle("fits", s.scrollWidth <= s.clientWidth + 1));
+  }
+
+  function renderModels() {
+    newKeys = new Set(fresh.map(m => m.key));
+    paintModels();
     // Opening this page counts as having seen everything on it; the NEW marks stay until you leave.
     try { localStorage.setItem("seenModels", JSON.stringify(allReleases.map(m => m.key))); } catch {}
     $("models-count")?.remove();
   }
+
+  $("models-room").addEventListener("click", e => {
+    const t = e.target.closest("[data-toggle]");
+    if (t) {
+      const name = t.dataset.toggle;
+      if (opened.has(name)) opened.delete(name); else opened.add(name);
+      paintModels();
+    } else if (e.target.closest("#arrange-btn")) openArrange();
+  });
+
+  // ---------- Arrange providers ----------
+  // "Your order" is a list you drag; "Start over" empties it so you can tap names in the order you
+  // want. Anything left untapped goes after, in the default order.
+  const dlg = $("arrange-dlg");
+  let draft = [], pool = [];
+  function paintArrange() {
+    $("olist").innerHTML = draft.length
+      ? draft.map((name, i) => `<li data-lab="${esc(name)}"><span class="grip" aria-hidden="true">⠿</span><span class="pos">${i + 1}</span><span class="nm">${esc(name)}</span><button class="rm" type="button" data-rm="${esc(name)}" aria-label="Take ${esc(name)} out">×</button></li>`).join("")
+      : `<li class="empty">Tap providers below in the order you want them.</li>`;
+    $("pool-wrap").hidden = !pool.length;
+    $("pool").innerHTML = pool.map(name => `<button type="button" data-add="${esc(name)}">${esc(name)}</button>`).join("");
+  }
+  function openArrange() {
+    draft = ordered().map(l => l.lab); pool = [];
+    paintArrange();
+    dlg.showModal();
+    $("dlg-save").focus();
+  }
+  function closeArrange(save) {
+    if (save) {
+      const def = defaultOrder().map(l => l.lab);
+      const order = [...draft, ...def.filter(n => pool.includes(n))];
+      labOrder = order.join("|") === def.join("|") ? null : order;
+      try { labOrder ? localStorage.setItem("labOrder", JSON.stringify(labOrder)) : localStorage.removeItem("labOrder"); } catch {}
+      paintModels();
+    }
+    dlg.close();
+  }
+  dlg.addEventListener("click", e => {
+    if (e.target === dlg) return closeArrange(false);   // a click on the backdrop
+    const add = e.target.closest("[data-add]"), rm = e.target.closest("[data-rm]");
+    if (add) { pool = pool.filter(n => n !== add.dataset.add); draft.push(add.dataset.add); paintArrange(); }
+    else if (rm) { draft = draft.filter(n => n !== rm.dataset.rm); pool = defaultOrder().map(l => l.lab).filter(n => pool.includes(n) || n === rm.dataset.rm); paintArrange(); }
+    else if (e.target.closest("#dlg-clear")) { pool = defaultOrder().map(l => l.lab); draft = []; paintArrange(); }
+    else if (e.target.closest("#dlg-default")) { draft = defaultOrder().map(l => l.lab); pool = []; paintArrange(); }
+    else if (e.target.closest("#dlg-save")) closeArrange(true);
+    else if (e.target.closest("#dlg-cancel")) closeArrange(false);
+  });
+  // Drag a row anywhere with a mouse; on touch, by its handle so the list still scrolls.
+  $("olist").addEventListener("pointerdown", e => {
+    const li = e.target.closest("li[data-lab]");
+    if (!li || e.target.closest(".rm") || (e.pointerType !== "mouse" && !e.target.closest(".grip"))) return;
+    e.preventDefault();
+    li.classList.add("dragging");
+    li.setPointerCapture(e.pointerId);
+    const move = ev => {
+      for (const other of $("olist").querySelectorAll("li[data-lab]:not(.dragging)")) {
+        const r = other.getBoundingClientRect();
+        if (ev.clientY > r.top && ev.clientY < r.bottom) {
+          if (ev.clientY < r.top + r.height / 2) other.before(li); else other.after(li);
+          break;
+        }
+      }
+    };
+    const up = () => {
+      li.classList.remove("dragging");
+      li.removeEventListener("pointermove", move); li.removeEventListener("pointerup", up); li.removeEventListener("pointercancel", up);
+      draft = [...$("olist").querySelectorAll("li[data-lab]")].map(x => x.dataset.lab);
+      paintArrange();
+    };
+    li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
+  });
 
   // ---------- Repos: the most-starred AI projects on GitHub ----------
   const R = D.repos || { new: [], rising: [], top: [], topics: [], new_days: 30 };

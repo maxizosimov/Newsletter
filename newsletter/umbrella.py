@@ -26,7 +26,11 @@ named people or companies AND the same underlying development (including reactio
 and follow-ups). Sharing a company, an industry, a theme like "AI in healthcare" or "AI stocks",
 or a product category is NOT enough. When unsure, answer 0.
 
-Return JSON: {{"match": <storyline number, or 0 if none>}}"""
+If it belongs, also say whether it adds something new to that storyline: a new event, decision,
+statement, number or consequence ("new": true), or whether it mostly repeats what the storyline
+already says ("new": false).
+
+Return JSON: {{"match": <storyline number, or 0 if none>, "new": true or false}}"""
 
 WRITE_PROMPT = """These news stories are all part of one storyline:
 
@@ -61,6 +65,7 @@ def assign(conn: sqlite3.Connection, cutoff: str, budget: int) -> tuple[int, int
 
     calls = joined = 0
     for s in stories:
+        new = True
         if config.out_of_time(0.85):
             break
         v = unit(from_blob(s["centroid"]))
@@ -74,8 +79,9 @@ def assign(conn: sqlite3.Connection, cutoff: str, budget: int) -> tuple[int, int
                 options = "\n".join(f"{n}. {u_text[u_ids[i]]}" for n, i in enumerate(top, 1))
                 try:
                     calls += 1
-                    pick = clamp_int(ask_json(MATCH_PROMPT.format(story=describe(s), options=options))
-                                     .get("match"), 0, len(top), 0)
+                    out = ask_json(MATCH_PROMPT.format(story=describe(s), options=options))
+                    pick = clamp_int(out.get("match"), 0, len(top), 0)
+                    new = out.get("new") is not False and str(out.get("new")).lower() != "false"
                 except Exception as e:
                     print(f"  ! match story {s['id']}: {type(e).__name__}: {e}")
                     pick = 0
@@ -102,7 +108,9 @@ def assign(conn: sqlite3.Connection, cutoff: str, budget: int) -> tuple[int, int
             u_text[uid] = seed
             u_count[uid] = 1
             u_vec.append(v)
-        conn.execute("UPDATE stories SET umbrella_id = ? WHERE id = ?", (uid, s["id"]))
+        # A story that founds a storyline is its first development.
+        conn.execute("UPDATE stories SET umbrella_id = ?, development = ? WHERE id = ?",
+                     (uid, int(new or not match), s["id"]))
         conn.commit()
     # Stories already in a storyline keep it fresh as they get new coverage.
     conn.execute("UPDATE umbrellas SET last_seen = (SELECT MAX(last_seen) FROM stories "

@@ -1,7 +1,7 @@
 """Group items that describe the same event into stories, using local embeddings."""
 
 import sqlite3
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import httpx
 import numpy as np
@@ -42,17 +42,21 @@ def run(conn: sqlite3.Connection) -> None:
     vecs = embed([item_text(r) for r in items])
 
     stories = conn.execute(
-        "SELECT id, centroid, n_items FROM stories WHERE last_seen >= ?", (cutoff,)
+        "SELECT id, centroid, n_items, first_seen FROM stories WHERE last_seen >= ?", (cutoff,)
     ).fetchall()
     ids = [s["id"] for s in stories]
     counts = [s["n_items"] for s in stories]
     centroids = [from_blob(s["centroid"]).copy() for s in stories]
+    starts = [datetime.fromisoformat(s["first_seen"]).timestamp() for s in stories]
+    span = config.STORY_SPAN_HOURS * 3600
 
     created = 0
     for row, v in zip(items, vecs):
         best = -1
         if centroids:
             sims = np.stack(centroids) @ v
+            # Stories that started too long before this article can't take it.
+            sims[np.asarray(starts) < datetime.fromisoformat(row["published"]).timestamp() - span] = -1
             best = int(sims.argmax())
             if sims[best] < config.CLUSTER_THRESHOLD:
                 best = -1
@@ -63,6 +67,7 @@ def run(conn: sqlite3.Connection) -> None:
             # "AI in general" headlines from snowballing into one giant story.
             centroids[best] = (centroids[best] * n + v) / (n + 1)
             counts[best] = n + 1
+            starts[best] = min(starts[best], datetime.fromisoformat(row["published"]).timestamp())
             sid = ids[best]
             conn.execute(
                 "UPDATE stories SET centroid = ?, n_items = ?, "
@@ -78,6 +83,7 @@ def run(conn: sqlite3.Connection) -> None:
             ids.append(sid)
             counts.append(1)
             centroids.append(v.copy())
+            starts.append(datetime.fromisoformat(row["published"]).timestamp())
             created += 1
         conn.execute("UPDATE items SET story_id = ?, embedding = ? WHERE id = ?",
                      (sid, to_blob(v), row["id"]))

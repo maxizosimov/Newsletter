@@ -147,6 +147,8 @@ MIGRATIONS = [
     ("umbrellas", "seed_text", "TEXT"),
     ("stories", "interest", "REAL"),
     ("stories", "triaged_n", "INTEGER NOT NULL DEFAULT 0"),
+    # 1 when a story is a new development in its storyline, 0 when it repeats news already there.
+    ("stories", "development", "INTEGER"),
 ]
 
 

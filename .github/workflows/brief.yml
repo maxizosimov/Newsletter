@@ -1,11 +1,10 @@
 name: Brief
 
-# 7, 8 and 9 AM, 5 PM and 10 PM New York time. GitHub cron runs in UTC, so there is one line
-# for winter (EST) and one for summer (EDT); the gate step skips whichever is out of season.
+# Every hour, at 17 past (GitHub delays runs queued on the hour). Small hourly sweeps keep the news
+# fresh and keep up with the backlog better than a few big ones; minutes are free on a public repo.
 on:
   schedule:
-    - cron: "7 3,12,13,14,22 * * *"   # EST
-    - cron: "9 2,11,12,13,21 * * *"   # EDT
+    - cron: "17 * * * *"
   workflow_dispatch:
   # A merge that changes the code or the page republishes it straight away from the saved data,
   # instead of waiting for the next scheduled run.
@@ -24,8 +23,9 @@ env:
   DECIDER_REPO: Mapika/decider-4b-GGUF
   DECIDER_FILE: decider-4b-v3-Q4_K_M.gguf
   # The runner's CPU is several times slower than a laptop, so the model steps share a fixed
-  # budget and leftover work waits for the next run (five a day).
-  RUN_BUDGET_MINUTES: "75"
+  # budget and leftover work waits for the next run. Setup takes about 3 minutes, so a run
+  # finishes well inside its hour.
+  RUN_BUDGET_MINUTES: "45"
 
 jobs:
   build:
@@ -35,32 +35,16 @@ jobs:
       group: brief
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    outputs:
-      run: ${{ steps.gate.outputs.run }}
+    timeout-minutes: 70
     steps:
-      - name: Gate on daylight saving
-        id: gate
-        run: |
-          zone=$(TZ=America/New_York date +%Z)
-          case "${{ github.event.schedule }}" in
-            "7 3,12,13,14,22 * * *") want=EST ;;
-            "9 2,11,12,13,21 * * *") want=EDT ;;
-            *) want=$zone ;;
-          esac
-          echo "run=$([ "$zone" = "$want" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
       - uses: actions/checkout@v4
-        if: steps.gate.outputs.run == 'true'
 
       - uses: actions/setup-python@v5
-        if: steps.gate.outputs.run == 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install dependencies
-        if: steps.gate.outputs.run == 'true'
         # CPU-only PyTorch (the default wheel bundles CUDA, gigabytes we can't use), and prebuilt
         # CPU wheels for llama.cpp so it isn't compiled from source on every run.
         run: |
@@ -68,14 +52,12 @@ jobs:
           pip install -r requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 
       - name: Cache the decision model
-        if: steps.gate.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: hf-${{ env.DECIDER_REPO }}-${{ env.DECIDER_FILE }}
 
       - name: Restore database from the data branch
-        if: steps.gate.outputs.run == 'true'
         run: |
           mkdir -p data
           if git fetch --depth 1 origin data; then
@@ -85,7 +67,6 @@ jobs:
           fi
 
       - name: Start local models
-        if: steps.gate.outputs.run == 'true'
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           sudo systemctl stop ollama || true
@@ -95,7 +76,6 @@ jobs:
           ollama pull "$CHAT_MODEL"
 
       - name: Build the brief
-        if: steps.gate.outputs.run == 'true'
         # Progress is committed as it goes, so even a failed run saves what it did.
         continue-on-error: true
         env:
@@ -103,7 +83,7 @@ jobs:
         run: python -u -m newsletter
 
       - name: Save database to the data branch
-        if: always() && steps.gate.outputs.run == 'true'
+        if: always()
         run: |
           # The branch is always a single commit, so the repo doesn't grow with every run.
           cd data
@@ -114,7 +94,7 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
 
       - uses: actions/upload-pages-artifact@v3
-        if: always() && steps.gate.outputs.run == 'true'
+        if: always()
         with:
           path: output
 
@@ -151,7 +131,7 @@ jobs:
 
   deploy:
     needs: [build, publish]
-    if: always() && (needs.build.outputs.run == 'true' || needs.publish.result == 'success')
+    if: always() && (needs.build.result == 'success' || needs.publish.result == 'success')
     concurrency:
       group: pages
       cancel-in-progress: false

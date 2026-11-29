@@ -153,6 +153,8 @@ def build(conn: sqlite3.Connection) -> dict:
             "_interest": max(m["row"]["interest"] or m["row"]["importance"] or 1 for m in members),
             "_fresh": 0.5 + 0.5 * math.exp(-age_h / 36),
             "first_seen": first["published"][:16],
+            # When the story broke: a stray older article clustered in shouldn't make it look days old.
+            "broke_at": items[len(items) // 10]["published"][:16],
             "last_seen": iso(last_seen),
             "broke": {**link(first), "fast": round(outlets[first["domain"]]["fast"], 2) if first["domain"] in outlets else None},
             "best": link(best),
@@ -277,6 +279,26 @@ def drop_stale(releases: list[dict]) -> list[dict]:
     return keep
 
 
+NAME_PARTS_RE = re.compile(r"^(.*?)[- ]?v?(\d+(?:\.\d+)*)\b(.*)$", re.I)
+
+
+def name_parts(model: str) -> tuple[str, tuple[int, ...]]:
+    """"GPT-6.2 Astra" -> ("gpt", (6, 2)); the variant after the version doesn't matter here."""
+    hit = NAME_PARTS_RE.match(model)
+    if not hit or not hit.group(1).strip():
+        return model.lower(), ()
+    return hit.group(1).strip(" -").lower(), tuple(int(x) for x in hit.group(2).split("."))
+
+
+def mark_current(releases: list[dict]) -> None:
+    """A release is current until the same family ships a higher version: GPT-6 Cyber is old news
+    once GPT-6.2 is out, while GPT-6.2 Astra and GPT-6.2 Sol both stay."""
+    parts = [name_parts(m["model"]) for m in releases]
+    for m, (fam, ver) in zip(releases, parts):
+        m["current"] = not any(f == fam and v > ver and o["date"] >= m["date"]
+                               for o, (f, v) in zip(releases, parts) if o is not m)
+
+
 def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
     """Every tracked lab with its releases, newest first; the lab with the latest release on top."""
     labs = {lab["name"]: lab for lab in config.LABS}
@@ -309,6 +331,7 @@ def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
     result = []
     for name in labs:
         rel = sorted(drop_stale(releases.get(name, [])), key=lambda m: m["date"], reverse=True)
+        mark_current(rel)
         result.append({"lab": name, "country": config.COUNTRY.get(name, ""), "releases": rel,
                        "open": bool(rel) and all(m["open"] for m in rel)})
     result.sort(key=lambda l: l["releases"][0]["date"] if l["releases"] else "", reverse=True)

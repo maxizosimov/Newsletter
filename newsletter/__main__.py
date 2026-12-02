@@ -1,9 +1,9 @@
-"""Usage: python -m newsletter [run|ingest|cluster|triage|enrich|umbrella|models|repos|videos|grades|discover|render]"""
+"""Usage: python -m newsletter [run|ingest|cluster|triage|enrich|umbrella|models|repos|videos|products|grades|discover|render]"""
 
 import sys
 import traceback
 
-from . import cluster, db, discover, enrich, grades, ingest, models, render, repos, videos, triage, umbrella
+from . import cluster, db, discover, enrich, grades, ingest, models, products, render, repos, videos, triage, umbrella
 
 STEPS = {
     "ingest": ingest.run,
@@ -14,6 +14,7 @@ STEPS = {
     "models": models.run,
     "repos": repos.run,
     "videos": videos.run,
+    "products": products.run,
     "grades": grades.run,
     "discover": discover.run,
     "render": render.run,

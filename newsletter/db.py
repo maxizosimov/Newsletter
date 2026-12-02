@@ -144,6 +144,24 @@ CREATE TABLE IF NOT EXISTS catalog (
     fetched TEXT NOT NULL,
     PRIMARY KEY (lab, model_id)
 );
+-- New tech products: launches posted by their makers (Product Hunt, Show HN) and launch headlines
+-- from tech news. Kept a little longer than the Launches page shows them.
+CREATE TABLE IF NOT EXISTS products (
+    url TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,                         -- producthunt | showhn | news
+    name TEXT NOT NULL,                         -- the product (makers' posts) or the headline (news)
+    company TEXT,                               -- who launched it, when the headline says
+    tagline TEXT,
+    publisher TEXT NOT NULL,
+    domain TEXT,
+    discussion TEXT,                            -- Hacker News thread
+    points INTEGER,
+    comments INTEGER,
+    published TEXT NOT NULL,
+    fetched TEXT NOT NULL,
+    embedding BLOB
+);
+CREATE INDEX IF NOT EXISTS products_published ON products(published);
 -- YouTube channels whose feeds are read: the seed list plus channels our sources keep linking to.
 CREATE TABLE IF NOT EXISTS yt_channels (
     channel_id TEXT PRIMARY KEY,

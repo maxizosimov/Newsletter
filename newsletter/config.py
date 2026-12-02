@@ -171,6 +171,40 @@ VIDEOS_PER_STORY = 3
 # A channel joins once videos from it are linked from articles of this many different sources.
 VIDEO_CHANNEL_MIN_CITERS = 2
 
+# ---- Launches page ----
+# New tech products from any company, not only AI: launches makers post themselves (Product Hunt,
+# Show HN) and launch headlines from tech news sites. No language model: a headline counts when it
+# says someone launched, unveiled or released something; then headlines about the same launch merge.
+# (name, feed url, kind) kinds: "producthunt", "showhn", "news"
+PRODUCT_FEEDS = [
+    ("Product Hunt", "https://www.producthunt.com/feed", "producthunt"),
+    ("Show HN", "https://hnrss.org/show?points=40", "showhn"),
+    ("TechCrunch", "https://techcrunch.com/feed/", "news"),
+    ("TechCrunch Startups", "https://techcrunch.com/category/startups/feed/", "news"),
+    ("The Verge", "https://www.theverge.com/rss/index.xml", "news"),
+    ("Engadget", "https://www.engadget.com/rss.xml", "news"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/gadgets", "news"),
+    ("Wired", "https://www.wired.com/feed/category/gear/latest/rss", "news"),
+    ("9to5Mac", "https://9to5mac.com/feed/", "news"),
+    ("9to5Google", "https://9to5google.com/feed/", "news"),
+]
+# A news headline is a launch when it says so ("Meta is launching a new app", "You can now use
+# Claude on your Apple Watch"), and not when it's a review, a deal, a how-to or a rumour.
+LAUNCH_RE = (r"\b(launch(?:es|ed|ing)?|unveil(?:s|ed|ing)?|introduc(?:es|ed|ing)|debut(?:s|ed|ing)?|"
+             r"releas(?:es|ed|ing)|roll(?:s|ed|ing)? out|reveal(?:s|ed)|announc(?:es|ed) (?:a |an |its )?new|"
+             r"now available|is available|can now|goes live|out of stealth|new (?:app|device|phone|laptop|tablet|watch|headphones|earbuds|feature|tool|service))\b")
+NOT_LAUNCH_RE = (r"\b(review|reviewed|hands-on|deals?|sale|% off|discount|best \w+ (?:for|to|of)|how to|what is|"
+                 r"explained|vs\.?|versus|leak(?:s|ed)?|rumou?r(?:s|ed)?|reportedly|could|might|may|plans? to|planning to|"
+                 r"lawsuit|sues?|sued|fined|lay(?:s|ing)? off|layoffs?|earnings|stock|shares|podcast|recap|"
+                 r"this week|week in|newsletter|obituary|dies|died|beta|RCs?|QPR\d*|update|updates|teases?|"
+                 r"coming soon|launching soon|will launch|expect|coming|recent|replay|wrapped|report|series|season|"
+                 r"episode|trailer|movie|film|album)\b|^(?:what|why|how|when|where|who|here['’]s)\b|\?$")
+# Launch news is shown for this many days and kept a little longer.
+LAUNCHES_DAYS = 7
+# Headlines this similar (embeddings) about launches within two days of each other are one launch.
+LAUNCH_GROUP_SIM = 0.85
+LAUNCHES_LIMIT = 60
+
 # ---- Repos page ----
 # The most-starred AI repositories on GitHub: new ones from the last REPOS_NEW_DAYS, and all-time.
 # GitHub's search can't OR topics together, so each topic is its own search and the results merge.

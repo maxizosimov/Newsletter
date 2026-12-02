@@ -330,6 +330,12 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
 .repo .meta { margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--faint); }
 .repo .stars { text-align: right; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .repo .stars small { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--open); }
+.repo .src { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
+.repo .src b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+.repo .who { color: var(--muted); font-weight: 500; }
+.repo .cov { margin-top: 6px; font-size: 12px; color: var(--faint); }
+.repo .cov a { color: var(--muted); }
+.repolist .day-h { padding: 22px 0 8px; font: 500 13px/1 Inter, sans-serif; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--line); }
 .repolist .none { padding: 22px 0; color: var(--faint); font-size: 14px; }
 
 @media (max-width: 560px) {
@@ -352,7 +358,8 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   .card { width: 168px; }
   button.pname { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 8px; }
   .repo { grid-template-columns: 24px minmax(0, 1fr); }
-  .repo .stars { grid-column: 2; text-align: left; }
+  .repo .stars, .repo .src { grid-column: 2; text-align: left; }
+  .repo .src b { display: inline; margin-right: 6px; }
   .repo .stars small { display: inline; margin-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -362,12 +369,13 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
 <div class="ambient" id="ambient"></div>
 <header class="bar"><div class="bar-in">
   <a class="mark" href="#/">AI Brief</a>
-  <nav class="nav"><a href="#/" id="nav-today">Today</a><a href="#/earlier" id="nav-earlier">Earlier</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a><a href="#videos" id="nav-videos">Videos</a></nav>
+  <nav class="nav"><a href="#/" id="nav-today">Today</a><a href="#/earlier" id="nav-earlier">Earlier</a><a href="#launches" id="nav-launches">Launches</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a><a href="#videos" id="nav-videos">Videos</a></nav>
   <span class="upd" id="updated"></span>
 </div></header>
 
 <main>
   <div class="view" id="view-news"><div class="room" id="room"></div></div>
+  <div class="view" id="view-launches" hidden><div class="repos-wrap" id="launches-room"></div></div>
   <div class="view" id="view-models" hidden><div class="models-wrap" id="models-room"></div></div>
   <div class="view" id="view-repos" hidden><div class="repos-wrap" id="repos-room"></div></div>
   <div class="view" id="view-videos" hidden><div class="models-wrap" id="videos-room"></div></div>
@@ -444,6 +452,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     const h = location.hash;
     if (h.startsWith("#models")) return { view: "models", path: [] };
     if (h.startsWith("#repos")) return { view: "repos", path: [] };
+    if (h.startsWith("#launches")) return { view: "launches", path: [] };
     if (h.startsWith("#videos")) return { view: "videos", path: [] };
     return { view: "news", path: h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent) };
   };
@@ -620,9 +629,9 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   let current = null, busy = null;
   function go(state) {
     const prevDepth = current ? current.path.length : 0;
-    for (const v of ["news", "models", "repos", "videos"]) $("view-" + v).hidden = state.view !== v;
+    for (const v of ["news", "launches", "models", "repos", "videos"]) $("view-" + v).hidden = state.view !== v;
     const tab = state.view !== "news" ? state.view : state.path[0] === "earlier" ? "earlier" : "today";
-    for (const t of ["today", "earlier", "models", "repos", "videos"]) {
+    for (const t of ["today", "earlier", "launches", "models", "repos", "videos"]) {
       if (t === tab) $("nav-" + t).setAttribute("aria-current", "page"); else $("nav-" + t).removeAttribute("aria-current");
     }
     // On a narrow screen the tabs scroll sideways; keep the current one in view.
@@ -631,7 +640,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     const first = !current || current.view !== "news" || state.view !== "news";
     current = state;
     if (state.view !== "news") {
-      ({ models: renderModels, repos: renderRepos, videos: renderVideos })[state.view]();
+      ({ launches: renderLaunches, models: renderModels, repos: renderRepos, videos: renderVideos })[state.view]();
       document.documentElement.style.setProperty("--glow", "var(--open)");
       $("ambient").style.setProperty("--glow-k", "10");
       window.scrollTo({ top: 0 });
@@ -917,6 +926,52 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     $("repos-room").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       repoTab = b.dataset.tab; try { localStorage.setItem("repoTab", repoTab); } catch {}
       renderRepos();
+    });
+  }
+
+  // ---------- Launches: new tech products from any company ----------
+  const L = D.launches || { news: [], producthunt: [], showhn: [], days: 7, sites: [] };
+  const LTABS = [
+    { key: "news", label: "In the news", sub: `Launch headlines from ${L.sites.map(esc).join(", ")}, newest first. Coverage of the same launch is merged.` },
+    { key: "producthunt", label: "Product Hunt", sub: "Products featured on Product Hunt, newest first." },
+    { key: "showhn", label: "Show HN", sub: `Things people built and showed on Hacker News in the last ${L.days} days, most points first.` },
+  ];
+  let launchTab = "news";
+  try { const t = localStorage.getItem("launchTab"); if (LTABS.some(x => x.key === t)) launchTab = t; } catch {}
+  function renderLaunches() {
+    const tab = LTABS.find(t => t.key === launchTab);
+    const list = L[launchTab] || [];
+    const newsRow = n => `<div class="repo"><span class="rk">${n.outlets > 1 ? "●" : ""}</span>
+        <span><a class="rn" href="${esc(n.url)}" target="_blank" rel="noopener">${n.company && !n.headline.startsWith(n.company) ? `<span class="who">${esc(n.company)} · </span>` : ""}<b>${esc(n.headline)}</b></a>
+          ${n.tagline ? `<p>${esc(n.tagline)}</p>` : ""}
+          ${n.coverage.length ? `<div class="cov">Also: ${n.coverage.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.publisher)}</a>`).join(", ")}</div>` : ""}</span>
+        <span class="src"><b>${esc(n.publisher)}</b>${ago(n.at)}${n.outlets > 1 ? `<br>${outlets(n.outlets)}` : ""}</span></div>`;
+    const makerRow = (m, i) => `<div class="repo"><span class="rk">${i + 1}</span>
+        <span><a class="rn" href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc(m.name)}</b></a>
+          ${m.tagline ? `<p>${esc(m.tagline)}</p>` : ""}
+          <span class="meta">${launchTab === "showhn" ? `<span>${esc(m.domain)}</span>` : ""}${m.discussion ? `<a href="${esc(m.discussion)}" target="_blank" rel="noopener">${m.comments ?? 0} comments</a>` : ""}<span>${ago(m.at)}</span></span></span>
+        ${m.points != null ? `<span class="stars">▲ ${fmt(m.points)}</span>` : "<span></span>"}</div>`;
+    let body = "";
+    if (launchTab === "news") {
+      let last = "";
+      for (const n of list) {
+        const k = dayKey(n.at);
+        if (k !== last) { body += `<div class="day-h">${esc(dayName(n.at))}</div>`; last = k; }
+        body += newsRow(n);
+      }
+    } else body = list.map(makerRow).join("");
+    $("launches-room").innerHTML = `
+      <div class="models-head">
+        <div class="eyebrow">New tech</div>
+        <h1 class="hello">Launches</h1>
+        <p class="room-sub">New products from companies big and small, AI or not. ${L.fetched ? `Updated ${ago(L.fetched)}.` : ""}</p>
+        <div class="tabs" role="tablist">${LTABS.map(t => `<button type="button" role="tab" data-tab="${t.key}" aria-selected="${t.key === launchTab}">${t.label}</button>`).join("")}</div>
+      </div>
+      <p class="room-sub" style="margin-top:18px">${tab.sub}</p>
+      <div class="repolist">${body || `<div class="none">No launches yet; they arrive with the next run.</div>`}</div>`;
+    $("launches-room").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      launchTab = b.dataset.tab; try { localStorage.setItem("launchTab", launchTab); } catch {}
+      renderLaunches();
     });
   }
 

@@ -207,6 +207,7 @@ def build(conn: sqlite3.Connection) -> dict:
         "models": models,
         "repos": build_repos(conn, now),
         "videos": videos,
+        "launches": build_launches(conn, now),
         "sources": {
             "active": conn.execute("SELECT COUNT(*) FROM sources WHERE status = 'active'").fetchone()[0],
             "probation": [r[0] for r in conn.execute(
@@ -430,6 +431,58 @@ def build_repos(conn: sqlite3.Connection, now: datetime) -> dict:
         "rising": rising[: config.REPOS_LIMIT],
         "top": [r for r in by_stars if not r["new"]][: config.REPOS_LIMIT],
         "new_days": config.REPOS_NEW_DAYS, "topics": config.REPO_TOPICS, "fetched": fetched,
+    }
+
+
+def build_launches(conn: sqlite3.Connection, now: datetime) -> dict:
+    """New tech products: launch news (coverage of one launch merged), Product Hunt and Show HN."""
+    since = (now - timedelta(days=config.LAUNCHES_DAYS)).isoformat()
+    rows = conn.execute("SELECT * FROM products WHERE published >= ? ORDER BY published", (since,)).fetchall()
+
+    def trust(r):
+        return config.OUTLET_PRIOR.get(r["domain"], config.DEFAULT_OUTLET_PRIOR)
+
+    # Each headline joins the launch it's closest to, if close enough and from the same couple of days.
+    groups = []
+    for r in (r for r in rows if r["kind"] == "news"):
+        v = from_blob(r["embedding"]) if r["embedding"] else None
+        t = datetime.fromisoformat(r["published"])
+        best, best_sim = None, config.LAUNCH_GROUP_SIM
+        if v is not None:
+            for g in groups:
+                if g["vec"] is None or t - g["first"] > timedelta(days=2):
+                    continue
+                sim = float(v @ (g["vec"] / (np.linalg.norm(g["vec"]) or 1)))
+                if sim >= best_sim:
+                    best, best_sim = g, sim
+        if best:
+            best["rows"].append(r)
+            best["vec"] = best["vec"] + v
+        else:
+            groups.append({"rows": [r], "vec": v, "first": t})
+    news = []
+    for g in groups:
+        rs = g["rows"]
+        lead = max(rs, key=lambda r: (trust(r), -datetime.fromisoformat(r["published"]).timestamp()))
+        news.append({
+            "headline": lead["name"], "tagline": short(lead["tagline"] or "", 220),
+            "company": next((r["company"] for r in rs if r["company"]), None),
+            "url": lead["url"], "publisher": lead["publisher"], "at": rs[0]["published"][:16],
+            "outlets": len({r["publisher"] for r in rs}),
+            "coverage": [{"publisher": r["publisher"], "title": r["name"], "url": r["url"]} for r in rs if r is not lead],
+        })
+    news.sort(key=lambda n: n["at"], reverse=True)
+
+    def maker(r):
+        return {"name": r["name"], "tagline": short(r["tagline"] or "", 200), "url": r["url"], "at": r["published"][:16],
+                "domain": r["domain"], "discussion": r["discussion"], "points": r["points"], "comments": r["comments"]}
+    hunt = sorted((maker(r) for r in rows if r["kind"] == "producthunt"), key=lambda m: m["at"], reverse=True)
+    show = sorted((maker(r) for r in rows if r["kind"] == "showhn"), key=lambda m: m["points"] or 0, reverse=True)
+    fetched = conn.execute("SELECT MAX(fetched) FROM products").fetchone()[0]
+    return {
+        "news": news[: config.LAUNCHES_LIMIT], "producthunt": hunt[: config.LAUNCHES_LIMIT],
+        "showhn": show[: config.LAUNCHES_LIMIT], "days": config.LAUNCHES_DAYS, "fetched": fetched,
+        "sites": [name for name, _, kind in config.PRODUCT_FEEDS if kind == "news"],
     }
 
 

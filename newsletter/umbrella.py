@@ -12,6 +12,7 @@ import numpy as np
 from . import config
 from .db import from_blob, to_blob
 from .ingest import now_utc
+from .enrich import summary_of
 from .llm import ask_json, clamp_int
 
 MATCH_PROMPT = """A news story arrived. Decide whether it is part of one of the ongoing storylines below.
@@ -36,10 +37,15 @@ WRITE_PROMPT = """These news stories are all part of one storyline:
 
 {stories}
 
+The stories are listed by how many outlets cover them. Lead with the first one, the biggest
+development; mention the others only if they fit in.
+
 Return JSON with exactly these keys:
 - "kicker": the essence of the whole storyline in 2 to 7 words, like a friend texting you. Factual, no hype. Name the company or person; never a vague theme like "AI in healthcare".
-- "headline": a neutral umbrella headline, at most 14 words, covering the storyline rather than any single article. Be specific.
-- "why": ONE plain-English sentence explaining what is going on, including the cause or reason if the stories give it, and why it matters. Use only facts from the stories."""
+- "headline": a neutral umbrella headline, at most 14 words, covering the storyline rather than any single article. Name the concrete thing: the specific technology, product, model, law or number. Never vague words like "vulnerabilities", "advancements", "concerns" or "gaps" without saying which.
+- "what": ONE sentence saying exactly what happened, with the specifics the stories and headlines give: which technology or method, which product or model, numbers, dates, and who did it. For example "cut inference memory 40% with 4-bit KV-cache quantization", not "improved efficiency". If a claim is unconfirmed or denied, say so.
+- "matters": ONE sentence on what this changes and for whom, only if the stories and headlines say so; otherwise an empty string. No generic filler like "could impact the industry" or "users will benefit".
+Use only facts from the stories and headlines; never invent numbers, names or details."""
 
 
 def describe(story: sqlite3.Row) -> str:
@@ -122,7 +128,8 @@ def assign(conn: sqlite3.Connection, cutoff: str, budget: int) -> tuple[int, int
 def write(conn: sqlite3.Connection, cutoff: str, budget: int) -> int:
     umbs = conn.execute(
         "SELECT id, n_stories FROM umbrellas WHERE last_seen >= ? AND n_stories >= 2 "
-        "AND n_stories != written_n ORDER BY n_stories DESC LIMIT ?", (cutoff, budget),
+        "AND (n_stories != written_n OR style < ?) ORDER BY n_stories DESC LIMIT ?",
+        (cutoff, config.WRITING_STYLE, budget),
     ).fetchall()
     done = 0
     for u in umbs:
@@ -132,17 +139,21 @@ def write(conn: sqlite3.Connection, cutoff: str, budget: int) -> int:
             "SELECT s.*, (SELECT COUNT(DISTINCT domain) FROM items WHERE story_id = s.id) AS outlets "
             "FROM stories s WHERE umbrella_id = ? ORDER BY outlets DESC LIMIT 8", (u["id"],),
         ).fetchall()
-        text = "\n".join(f"- ({s['outlets']} outlets) {describe(s)}" for s in stories)
+        # Summaries lose detail, so the outlets' own headlines go along with each story.
+        text = "\n".join(f"- ({s['outlets']} outlets) {describe(s)}\n" + "".join(
+            f"    · {t[0]}\n" for t in conn.execute(
+                "SELECT title FROM items WHERE story_id = ? GROUP BY domain ORDER BY length(snippet) DESC LIMIT 4",
+                (s["id"],))) for s in stories)
         try:
             out = ask_json(WRITE_PROMPT.format(stories=text))
         except Exception as e:
             print(f"  ! write storyline {u['id']}: {type(e).__name__}: {e}")
             continue
         conn.execute(
-            "UPDATE umbrellas SET kicker = ?, headline = ?, why = ?, written_n = ? WHERE id = ?",
+            "UPDATE umbrellas SET kicker = ?, headline = ?, why = ?, written_n = ?, style = ? WHERE id = ?",
             (str(out.get("kicker") or stories[0]["kicker"])[:90],
              str(out.get("headline") or stories[0]["headline"])[:200],
-             str(out.get("why") or stories[0]["summary"])[:500], u["n_stories"], u["id"]),
+             (summary_of(out) or stories[0]["summary"])[:600], u["n_stories"], config.WRITING_STYLE, u["id"]),
         )
         conn.commit()
         done += 1

@@ -49,6 +49,10 @@ def out_of_time(share: float = 1.0) -> bool:
     return bool(RUN_BUDGET_MINUTES) and time.monotonic() - _STARTED > share * RUN_BUDGET_MINUTES * 60
 
 
+# Version of the writing prompts. Raising it rewrites the stories and storylines still on the page
+# (within the news window) with the new prompts, a few at a time, newest first.
+WRITING_STYLE = 4
+
 # Caps on model calls per run, most important work first.
 ENRICH_LIMIT = int(os.environ.get("ENRICH_LIMIT", 150))
 UMBRELLA_LIMIT = int(os.environ.get("UMBRELLA_LIMIT", 120))

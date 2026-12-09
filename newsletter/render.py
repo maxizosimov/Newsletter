@@ -14,6 +14,6 @@ def run(conn: sqlite3.Connection) -> None:
                       autoescape=select_autoescape())
     page = env.get_template("brief.html").render(data=data)
     config.OUTPUT_DIR.mkdir(exist_ok=True)
-    (config.OUTPUT_DIR / "index.html").write_text(page)
-    (config.OUTPUT_DIR / "data.json").write_text(json.dumps(data))
+    (config.OUTPUT_DIR / "index.html").write_text(page, encoding="utf-8")
+    (config.OUTPUT_DIR / "data.json").write_text(json.dumps(data), encoding="utf-8")
     print(f"render: {len(data['storylines'])} storylines -> {config.OUTPUT_DIR / 'index.html'}")

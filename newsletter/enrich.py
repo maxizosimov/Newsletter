@@ -18,8 +18,10 @@ Below are reports from different outlets that all describe ONE story.
 
 Return JSON with exactly these keys:
 - "kicker": the essence in 2 to 6 words, like a friend texting you the news. Factual, no hype. Name the company or person. Examples: "Huang is back at Nvidia", "Anthropic shares slide after IPO", "Google ships Gemini 3".
-- "headline": neutral headline, at most 12 words.
-- "summary": ONE plain-English sentence: what happened and, if the reports say so, why (the cause or reason). Use only facts stated in the reports; never invent numbers, names or details.
+- "headline": neutral headline, at most 12 words, that names the concrete thing: the specific technology, product, model, law or number. Never vague words like "vulnerabilities", "advancements", "concerns", "challenges" or "gaps" without saying which.
+- "what": ONE sentence saying exactly what happened, with the specifics the reports give: which technology or method, which product or model, numbers, dates, and who did it. For example "cut inference memory 40% with 4-bit KV-cache quantization", not "improved efficiency". If a claim is unconfirmed or denied, say so.
+- "matters": ONE sentence on what this changes and for whom, only if the reports say so; otherwise an empty string. No generic filler like "could impact the industry" or "users will benefit".
+Use only facts from the reports; never invent numbers, names or details.
 """
 
 
@@ -35,12 +37,19 @@ def format_reports(items: list[sqlite3.Row]) -> str:
     return "\n".join(lines)
 
 
+def summary_of(out: dict) -> str:
+    """The summary shown under a headline: what happened, then what it changes. Asked for as two
+    fields so the model can't skip the specifics and give only the implications."""
+    parts = [str(out.get(k) or "").strip() for k in ("what", "matters")]
+    return " ".join(p if p.endswith((".", "!", "?")) else p + "." for p in parts if p)
+
+
 def write(items: list[sqlite3.Row]) -> dict:
     out = ask_json(PROMPT.format(reports=format_reports(items)))
     return {
         "kicker": str(out.get("kicker") or "")[:80] or items[0]["title"][:80],
         "headline": str(out.get("headline") or items[0]["title"])[:200],
-        "summary": str(out.get("summary") or "")[:500],
+        "summary": summary_of(out)[:600],
     }
 
 
@@ -52,12 +61,14 @@ def run(conn: sqlite3.Connection) -> None:
         """SELECT s.id, s.n_items, COUNT(DISTINCT i.domain) AS outlets
            FROM stories s JOIN items i ON i.story_id = s.id
            WHERE s.triaged_n > 0 AND s.scope != 'offtopic'
-             AND (s.enriched_n = 0 OR s.n_items >= s.enriched_n * 1.5 + 1)
+             AND (s.enriched_n = 0 OR s.n_items >= s.enriched_n * 1.5 + 1
+                  OR (s.style < ? AND s.last_seen >= ?))
              AND s.last_seen >= ?
            GROUP BY s.id
            HAVING s.interest >= ? OR outlets >= ?
-           ORDER BY s.last_seen >= ? DESC, outlets DESC, s.interest DESC LIMIT ?""",
-        (lab_cutoff, config.INTEREST_THRESHOLD, config.COVERAGE_OVERRIDE, news_cutoff, config.ENRICH_LIMIT),
+           ORDER BY s.last_seen >= ? DESC, s.enriched_n = 0 DESC, outlets DESC, s.interest DESC LIMIT ?""",
+        (config.WRITING_STYLE, news_cutoff, lab_cutoff, config.INTEREST_THRESHOLD, config.COVERAGE_OVERRIDE,
+         news_cutoff, config.ENRICH_LIMIT),
     ).fetchall()
     done = 0
     for s in stories:
@@ -70,8 +81,8 @@ def run(conn: sqlite3.Connection) -> None:
         except Exception as e:
             print(f"  ! story {s['id']}: {type(e).__name__}: {e}")
             continue
-        conn.execute("UPDATE stories SET kicker = ?, headline = ?, summary = ?, enriched_n = ? WHERE id = ?",
-                     (out["kicker"], out["headline"], out["summary"], s["n_items"], s["id"]))
+        conn.execute("UPDATE stories SET kicker = ?, headline = ?, summary = ?, enriched_n = ?, style = ? WHERE id = ?",
+                     (out["kicker"], out["headline"], out["summary"], s["n_items"], config.WRITING_STYLE, s["id"]))
         conn.commit()
         done += 1
         if done % 20 == 0:

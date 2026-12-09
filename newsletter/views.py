@@ -23,6 +23,10 @@ DOORS_MIN = 4
 # Measured after removing what all of today's stories have in common ("it's AI news").
 DOOR_MIN_SIM = 0.30
 DOOR_NAME_MIN_SIM = 0.10
+# Storylines this close (same measure), naming the same company, product or person, are one saga.
+# Measured on Dec 8: the parts of the AI encryption story sat at 0.64-0.87, unrelated pairs below 0.6
+# unless they shared no names.
+SAGA_MIN_SIM = 0.62
 
 NAME_RE = re.compile(r"\b[A-Z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*\b")
 NOT_NAMES = {
@@ -149,6 +153,7 @@ def build(conn: sqlite3.Connection) -> dict:
         text = " ".join(m["row"]["summary"] or "" for m in members)
         result.append({
             "_vec": vec / (np.linalg.norm(vec) or 1) if vec is not None else None,
+            "_domains": domains,
             "_names": names_in(text + " " + ((u["why"] or "") if written else "")),
             "_title_words": set(NAME_RE.findall(" ".join(m["row"]["kicker"] or "" for m in members))),
             "id": uid,
@@ -177,6 +182,9 @@ def build(conn: sqlite3.Connection) -> dict:
             "angles": [m["view"] for m in members],
             "coverage": [link(i) for i in reversed(items)][:80],
         })
+    result = merge_sagas(result)
+    for r in result:
+        del r["_domains"]
     # Every story that survives triage is "interesting", so absolute scores bunch up. Size is a rank
     # instead: interest and coverage combined, then a fixed share of storylines per size.
     for r in result:
@@ -221,6 +229,74 @@ def build(conn: sqlite3.Connection) -> dict:
             "deepest": [r["name"] for r in sorted(graded, key=lambda g: g["deep"], reverse=True)[:6]],
             "outlets": len({c["publisher"] for s in result for c in s["coverage"]}),
         },
+    }
+
+
+def merge_sagas(storylines: list[dict]) -> list[dict]:
+    """Join storylines that are one saga the storyline step kept apart (a big story can end up as
+    several: "AI finds encryption flaws", "Tech giants push post-quantum", ...), so the page shows it
+    once, with all its developments. Two storylines join when they're very close in meaning once
+    what all of today's stories share is removed, and name the same company, product or person."""
+    vecs = [s["_vec"] for s in storylines if s["_vec"] is not None]
+    if len(vecs) < 2:
+        return storylines
+    mean = np.mean(vecs, axis=0)
+    unit = lambda v: (v - mean) / (np.linalg.norm(v - mean) or 1)
+    parent = list(range(len(storylines)))
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, a in enumerate(storylines):
+        for j in range(i + 1, len(storylines)):
+            b = storylines[j]
+            if a["_vec"] is None or b["_vec"] is None or not (a["_names"] & b["_names"]):
+                continue
+            if float(unit(a["_vec"]) @ unit(b["_vec"])) >= SAGA_MIN_SIM:
+                parent[root(j)] = root(i)
+    groups = defaultdict(list)
+    for i, s in enumerate(storylines):
+        groups[root(i)].append(s)
+    return [g[0] if len(g) == 1 else join_storylines(g) for g in groups.values()]
+
+
+def join_storylines(group: list[dict]) -> dict:
+    """One storyline from several: the most covered one leads and gives the headline."""
+    group = sorted(group, key=lambda s: len(s["_domains"]), reverse=True)
+    lead = group[0]
+    domains = set().union(*(s["_domains"] for s in group))
+    devs, seen = [], set()
+    for d in sorted((d for s in group for d in s["developments"]), key=lambda d: d["at"], reverse=True):
+        if d["kicker"] not in seen:
+            seen.add(d["kicker"])
+            devs.append(d)
+    statuses = {s["status"] for s in group}
+    vec = np.mean([s["_vec"] for s in group if s["_vec"] is not None], axis=0)
+    coverage = sorted((c for s in group for c in s["coverage"]), key=lambda c: c["time"], reverse=True)
+    return {
+        **lead,
+        "_vec": vec / (np.linalg.norm(vec) or 1),
+        "_domains": domains,
+        "_names": set().union(*(s["_names"] for s in group)),
+        "_title_words": set().union(*(s["_title_words"] for s in group)),
+        "_interest": max(s["_interest"] for s in group),
+        "_fresh": max(s["_fresh"] for s in group),
+        "lenses": sorted({l for s in group for l in s["lenses"]}),
+        "kinds": sorted({k for s in group for k in s["kinds"]}),
+        "scope": "core" if any(s["scope"] == "core" for s in group) else "adjacent",
+        "status": "confirmed" if "confirmed" in statuses else ("claimed" if "claimed" in statuses else "rumor"),
+        "outlets": len(domains),
+        "rising": sum(s["rising"] for s in group),
+        "momentum": [sum(b) for b in zip(*(s["momentum"] for s in group))],
+        "first_seen": min(s["first_seen"] for s in group),
+        "broke_at": min(s["broke_at"] for s in group),
+        "broke": min((s["broke"] for s in group), key=lambda b: b["time"]),
+        "developments": devs[:8],
+        "latest_at": devs[0]["at"] if devs else lead["latest_at"],
+        "last_seen": max(s["last_seen"] for s in group),
+        "angles": sorted((a for s in group for a in s["angles"]), key=lambda a: a["outlets"], reverse=True),
+        "coverage": coverage[:80],
     }
 
 

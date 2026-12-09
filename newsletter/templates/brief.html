@@ -15,7 +15,6 @@
   --shadow: 0 1px 2px rgba(20,18,14,.05), 0 10px 30px rgba(20,18,14,.06);
   --society: #7c5cc4; --business: #b7791f; --apps: #0f8a7e; --models: #d4480f;
   --infra: #2f6fd0; --chips: #3f8f3a; --energy: #c23a3a;
-  --glow: var(--accent);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -41,11 +40,6 @@ a { color: inherit; text-decoration: none; }
 .badge.claimed { color: var(--claimed); } .badge.rumor { color: var(--rumor); }
 .rise { color: var(--accent); font-weight: 600; }
 
-/* Ambient light: each room is tinted by where it sits in the stack, and deeper rooms get dimmer. */
-.ambient { position: fixed; inset: -20vh -20vw auto; height: 90vh; pointer-events: none; z-index: 0;
-  background: radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--glow) calc(var(--glow-k, 14) * 1%), transparent), transparent 70%);
-  transition: background 600ms ease; }
-
 /* ---------- Top bar ---------- */
 .bar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
@@ -53,60 +47,124 @@ a { color: inherit; text-decoration: none; }
 .mark { font: 600 21px/1 Newsreader, Georgia, serif; letter-spacing: -0.01em; }
 .nav { display: flex; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
-.nav a { white-space: nowrap; }
-.nav a { padding: 6px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.nav a { white-space: nowrap; padding: 6px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
 .nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
 .upd { font-size: 12px; color: var(--faint); white-space: nowrap; }
 
-/* ---------- The room ---------- */
-main { position: relative; z-index: 1; }
-.room { max-width: 760px; margin: 0 auto; padding: 44px 24px 90px; transform-origin: 50% 30vh; }
-.room.out-in { animation: outIn 220ms cubic-bezier(.4,0,1,1) forwards; }
-.room.in-in { animation: inIn 420ms cubic-bezier(.15,.85,.25,1) both; }
-.room.out-up { animation: outUp 200ms cubic-bezier(.4,0,1,1) forwards; }
-.room.in-up { animation: inUp 380ms cubic-bezier(.15,.85,.25,1) both; }
-@keyframes outIn { to { opacity: 0; transform: scale(1.08); filter: blur(6px); } }
-@keyframes inIn { from { opacity: 0; transform: scale(.94); filter: blur(8px); } }
-@keyframes outUp { to { opacity: 0; transform: scale(.94); filter: blur(6px); } }
-@keyframes inUp { from { opacity: 0; transform: scale(1.06); filter: blur(8px); } }
-
-/* Trail back to where you came from */
-.trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12.5px; color: var(--faint); margin-bottom: 26px; min-height: 19px; }
-.trail a { color: var(--muted); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 4px; }
-.trail a:hover { color: var(--ink); }
-.trail .sep { opacity: .6; }
-.trail .here { color: var(--ink-2); font-weight: 500; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.depth { margin-left: auto; display: inline-flex; gap: 3px; align-items: center; }
-.depth i { width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); }
-.depth i.on { background: var(--glow); }
-
-/* Room header */
+/* ---------- Shared headings ---------- */
 .hello { font: 500 clamp(34px, 5.4vw, 50px)/1.05 Newsreader, Georgia, serif; letter-spacing: -0.02em; margin: 10px 0 6px; }
 .hello em { font-style: italic; color: var(--muted); }
 .room-sub { color: var(--muted); font-size: 14px; margin: 0; }
-.story-k { font: 600 clamp(36px, 6vw, 58px)/1.03 Newsreader, Georgia, serif; letter-spacing: -0.022em; margin: 14px 0 0; text-wrap: balance; }
-.story-h { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
-.story-why { font: 400 italic 22px/1.45 Newsreader, Georgia, serif; color: var(--ink-2); margin: 18px 0 0; text-wrap: pretty; }
-.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; font-size: 13px; color: var(--muted); }
-.spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
-.spark i { width: 4px; border-radius: 1px; background: var(--line-2); }
-.spark i.now { background: var(--accent); }
-.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line-2); font-size: 14px; transition: border-color .15s, background .15s; }
-.btn:hover { border-color: var(--ink); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
-.btn small { color: var(--faint); font-size: 12px; }
-.btn.primary small { color: inherit; opacity: .6; }
-details.more { margin-top: 26px; border-top: 1px solid var(--line); }
-details.more + details.more { margin-top: 0; }
-details.more summary { cursor: pointer; list-style: none; padding: 13px 0; font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; }
+.deeper-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.deeper-h h2 { margin: 0; font: 500 italic 24px/1.1 Newsreader, Georgia, serif; color: var(--ink-2); }
+.deeper-h span { font-size: 12px; color: var(--faint); }
+.more-stories { display: flex; justify-content: center; gap: 8px; align-items: baseline; width: 100%; padding: 18px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.more-stories:hover { color: var(--ink); }
+.more-stories small { font-size: 12px; color: var(--faint); }
+.foot { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--faint); display: grid; gap: 6px; }
+.keys { font-size: 12px; color: var(--faint); }
+.keys kbd { font: 500 11px/1 Inter, sans-serif; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; color: var(--muted); }
+
+/* ---------- News: one newsletter page, newest day first ---------- */
+main { position: relative; }
+.paper { max-width: 740px; margin: 0 auto; padding: 36px 24px 90px; }
+.mast { text-align: center; padding: 6px 0 22px; border-bottom: 3px double var(--line-2); }
+.mast h1 { font: 600 clamp(42px, 7vw, 66px)/1 Newsreader, Georgia, serif; letter-spacing: -0.028em; margin: 10px 0; }
+.mast p { margin: 0; color: var(--muted); font-size: 14px; }
+.filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.filters::-webkit-scrollbar { display: none; }
+.fchip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.fchip[data-c]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.fchip small { color: var(--faint); font-size: 11.5px; }
+.fchip:hover { border-color: var(--ink); }
+.fchip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.fchip[aria-pressed="true"] small { color: inherit; opacity: .6; }
+.fchip.new { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.fchip.new[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* New models: a short band pointing to the Models page. */
+.mband { margin-top: 22px; padding: 14px 16px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+.mband-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.mband-h a { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mband-h a:hover { text-decoration: underline; }
+.mband-l { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.mchip { flex: none; display: flex; flex-direction: column; gap: 2px; min-width: 120px; padding: 8px 12px; border-radius: 10px; background: var(--raised); border: 1px solid transparent; }
+.mchip b { font: 600 15.5px/1.2 Newsreader, Georgia, serif; }
+.mchip span { font-size: 11.5px; color: var(--muted); }
+.mchip:hover { border-color: var(--ink); }
+
+/* A day of stories */
+.dayh { display: flex; align-items: baseline; gap: 12px; margin: 40px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.dayh h2 { margin: 0; font: 600 13px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.dayh span { margin-left: auto; font-size: 12.5px; color: var(--faint); }
+.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 22px; padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+.story.has-thumb { grid-template-columns: minmax(0, 1fr) 176px; }
+.story:focus { outline: none; }
+.story:focus-visible { outline: none; box-shadow: -14px 0 0 -11px var(--accent); }
+.s-body { min-width: 0; }
+.s-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.s-new { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--accent); border-radius: 4px; padding: 2px 6px; }
+@media (prefers-color-scheme: dark) { .s-new { color: #1a0d05; } }
+.s-h { margin: 7px 0 0; font: 600 23px/1.22 Newsreader, Georgia, serif; letter-spacing: -0.01em; text-wrap: balance; }
+.s-h button:hover { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; }
+.s-dek { margin: 7px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.s-latest { margin: 12px 0 0; padding: 9px 13px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--accent) 6%, transparent); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.s-latest b { margin-right: 5px; color: var(--accent); font-weight: 600; }
+.s-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 500; color: var(--ink-2); transition: border-color .15s; }
+.chip:hover { border-color: var(--ink); }
+.chip.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip.toggle::after { content: "▾"; font-size: 11px; color: var(--faint); }
+.chip.toggle[aria-expanded="true"]::after { content: "▴"; }
+.s-thumb { position: relative; align-self: start; margin-top: 26px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--raised); border: 1px solid var(--line); }
+.s-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.s-thumb:hover img { transform: scale(1.04); }
+.s-thumb .play { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; display: grid; place-items: center; font-size: 11px; }
+.s-thumb .n { position: absolute; left: 8px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; font-weight: 600; }
+.story.lead .s-h { font-size: clamp(30px, 4.8vw, 40px); line-height: 1.08; letter-spacing: -0.02em; }
+.story.lead .s-dek { font-size: 17px; }
+.story.lead.has-thumb { grid-template-columns: minmax(0, 1fr); }
+.story.lead .s-thumb { margin-top: 18px; }
+.story.read:not(.open) .s-h { color: var(--muted); }
+.story.flash { animation: flash 1.8s ease-out; }
+@keyframes flash { 0%, 35% { background: color-mix(in srgb, var(--accent) 9%, transparent); } }
+.empty-news { padding: 48px 0; text-align: center; color: var(--muted); }
+
+/* Inside a story: videos, how it unfolded, sources, related stories */
+.s-more { grid-column: 1 / -1; margin-top: 18px; padding: 2px 0 4px 20px; border-left: 2px solid var(--line-2); }
+.sub-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 26px 0 10px; }
+.sub-h:first-child { margin-top: 4px; }
+.sub-h h4 { margin: 0; font: 500 italic 21px/1.1 Newsreader, Georgia, serif; color: var(--ink-2); }
+.sub-h span { font-size: 12px; color: var(--faint); text-align: right; }
+.sub-h span a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-2); }
+.player { margin-bottom: 14px; }
+.player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }
+.player p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.player p a { text-decoration: underline; text-decoration-color: var(--line-2); }
+.s-more .vids { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 0; }
+button.th { display: block; width: 100%; padding: 0; }
+.vid.playing .th { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ytsearch { margin: 0; font-size: 13.5px; color: var(--muted); }
+.ytsearch a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); }
+.unfold ol { list-style: none; margin: 8px 0 0; padding: 0; border-left: 2px solid var(--line-2); }
+.unfold li { position: relative; display: grid; grid-template-columns: 108px 1fr; gap: 14px; padding: 8px 0 12px 18px; }
+.unfold li::before { content: ""; position: absolute; left: -7px; top: 13px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+.unfold li:first-child::before { background: var(--accent); border-color: var(--accent); }
+.u-when { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.u-when small { display: block; color: var(--faint); font-size: 11.5px; }
+.unfold a b { font: 600 17px/1.2 Newsreader, Georgia, serif; }
+.unfold a p { margin: 3px 0 4px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.unfold a span { font-size: 12px; color: var(--faint); }
+.unfold a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+details.more { border-top: 1px solid var(--line); }
+details.more summary { cursor: pointer; list-style: none; padding: 12px 0; font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; }
 details.more summary::-webkit-details-marker { display: none; }
 details.more summary::after { content: "+"; font-size: 16px; line-height: 1; }
 details.more[open] summary::after { content: "–"; }
 details.more summary:hover { color: var(--ink); }
 .angle { display: block; padding: 10px 0 12px; border-top: 1px solid var(--line); }
-.angle b { display: block; font: 600 17px/1.25 Newsreader, Georgia, serif; }
+.angle b { display: block; font: 600 16.5px/1.25 Newsreader, Georgia, serif; }
 .angle p { margin: 3px 0 4px; font-size: 13.5px; color: var(--ink-2); }
 .angle span { font-size: 12px; color: var(--muted); }
 .angle:hover b { text-decoration: underline; text-decoration-color: var(--faint); }
@@ -114,86 +172,13 @@ details.more summary:hover { color: var(--ink); }
 .cov li { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
 .cov .p { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cov a:hover { text-decoration: underline; }
-
-/* ---------- Portals ---------- */
-.deeper { margin-top: 54px; }
-.deeper-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.deeper-h h2 { margin: 0; font: 500 italic 24px/1.1 Newsreader, Georgia, serif; color: var(--ink-2); }
-.deeper-h span { font-size: 12px; color: var(--faint); }
-.more-stories { display: flex; justify-content: center; gap: 8px; align-items: baseline; width: 100%; padding: 18px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.more-stories:hover { color: var(--ink); }
-.more-stories small { font-size: 12px; color: var(--faint); }
-.stream-end { text-align: center; padding: 18px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint); margin: 0; }
-.portals { list-style: none; margin: 0; padding: 0; counter-reset: p; }
-.portal { position: relative; display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 16px; align-items: baseline; width: 100%;
-  padding: 20px 0 20px; border-top: 1px solid var(--line); counter-increment: p; transition: padding .2s ease; }
-.portals li:first-child .portal { border-top-color: var(--line-2); }
-.portal::before { content: counter(p); font: 500 14px/1 Newsreader, Georgia, serif; color: var(--faint); align-self: start; padding-top: .55em; font-variant-numeric: tabular-nums; }
-.portal::after { content: ""; position: absolute; left: -18px; top: 22px; bottom: 22px; width: 3px; border-radius: 2px; background: var(--c); opacity: 0; transform: scaleY(.3); transition: opacity .2s, transform .25s; }
-.portal:hover::after, .portal:focus-visible::after { opacity: 1; transform: none; }
-.portal:hover { padding-left: 6px; }
-.portal:focus-visible { outline: none; }
-.p-body { min-width: 0; }
-.p-top { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 4px; font-size: 11.5px; }
-.p-when { color: var(--faint); font-variant-numeric: tabular-nums; }
-.p-ctx { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
-/* How a storyline unfolded: its developments down a dated line, newest first. */
-.unfold { margin-top: 34px; }
-.unfold ol { list-style: none; margin: 8px 0 0; padding: 0; border-left: 2px solid var(--line-2); }
-.unfold li { position: relative; display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 10px 0 14px 18px; }
-.unfold li::before { content: ""; position: absolute; left: -7px; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
-.unfold li:first-child::before { background: var(--accent); border-color: var(--accent); }
-.u-when { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
-.u-when small { display: block; color: var(--faint); font-size: 11.5px; }
-.unfold a b { font: 600 18px/1.2 Newsreader, Georgia, serif; }
-.unfold a p { margin: 3px 0 4px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
-.unfold a span { font-size: 12px; color: var(--faint); }
-.unfold a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.p-top .p-why-tag { margin-bottom: 0; }
-/* Just in: the newest of today's stories, arriving on a band at the top. */
-.justin { margin-top: 30px; }
-.justin-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.justin-h .live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); animation: live 2s infinite; }
-@keyframes live { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-.band { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-.ji { flex: none; width: 230px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; border-radius: 12px; border: 1px solid var(--line); border-top: 3px solid var(--c); background: var(--paper);
-  animation: roll-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms); transition: border-color .15s, transform .15s; }
-.ji:hover { border-color: var(--ink); border-top-color: var(--c); transform: translateY(-2px); }
-.ji-t { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ji-k { font: 600 17px/1.2 Newsreader, Georgia, serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-@keyframes roll-in { from { opacity: 0; transform: translateX(-18px); } }
-.catchup { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--paper); }
-.catchup:hover { border-color: var(--ink); }
-.catchup b { font: 600 20px/1.2 Newsreader, Georgia, serif; }
-.catchup span { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
-.catchup i { font-style: normal; font-size: 18px; color: var(--muted); }
-.day-group { margin-top: 40px; }
-.quiet-day { margin-top: 30px; font-size: 15px; color: var(--muted); }
-.p-why-tag { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--c); margin-bottom: 4px; }
-.p-k { display: block; font: 600 26px/1.15 Newsreader, Georgia, serif; letter-spacing: -0.012em; text-wrap: balance; }
-.p-s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-size: 14px; color: var(--muted); text-wrap: pretty; }
-.p-side { text-align: right; font-size: 12px; color: var(--faint); white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: .35em; }
-.p-side .go { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; color: var(--muted); font-size: 15px; transition: background .2s, color .2s, border-color .2s, transform .25s; }
-.portal:hover .go { background: var(--ink); border-color: var(--ink); color: var(--bg); transform: scale(1.08); }
-.size { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
-.portal.seen .p-k { color: var(--muted); }
-.portal.seen .p-side .seen-l { display: inline; }
-.seen-l { display: none; font-size: 11px; }
-.lead .p-k { font-size: clamp(32px, 4.6vw, 42px); line-height: 1.05; }
-.lead .p-s { -webkit-line-clamp: 3; font-size: 15.5px; color: var(--ink-2); }
-
-/* Fields: other ways in from the front page */
-.fields { margin-top: 54px; }
-.fields .eyebrow { margin-bottom: 12px; display: block; }
-.fields-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.field { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13.5px; transition: border-color .15s, background .15s; }
-.field::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.field:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, transparent); }
-.field small { color: var(--faint); font-size: 12px; }
-.foot { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--faint); display: grid; gap: 6px; }
-.keys { font-size: 12px; color: var(--faint); }
-.keys kbd { font: 500 11px/1 Inter, sans-serif; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; color: var(--muted); }
+.rel { list-style: none; margin: 0; padding: 0; }
+.rel button { display: block; width: 100%; padding: 10px 0 11px; border-top: 1px solid var(--line); }
+.rel small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; color: var(--c); }
+.rel b { display: block; margin-top: 2px; font: 600 16.5px/1.25 Newsreader, Georgia, serif; }
+.rel span { display: block; margin-top: 2px; font-size: 12px; color: var(--faint); }
+.rel button:hover b { text-decoration: underline; text-decoration-color: var(--faint); }
+.close-more { margin-top: 18px; }
 
 /* ---------- Models: providers down the side, their releases running across ---------- */
 .models-wrap, .repos-wrap { max-width: 1160px; margin: 0 auto; padding: 44px 24px 90px; }
@@ -339,17 +324,17 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
 .repolist .none { padding: 22px 0; color: var(--faint); font-size: 14px; }
 
 @media (max-width: 560px) {
-  .bar-in, .room, .models-wrap, .repos-wrap { padding-left: 16px; padding-right: 16px; }
-  .room { padding-top: 28px; }
+  .bar-in, .paper, .models-wrap, .repos-wrap { padding-left: 16px; padding-right: 16px; }
+  .paper { padding-top: 24px; }
   .upd, .keys { display: none; }
   .mark { font-size: 17px; white-space: nowrap; }
   .bar-in { gap: 10px; }
   .nav a { padding: 6px 8px; font-size: 12.5px; }
-  .ji { width: 200px; }
-  .portal { grid-template-columns: 24px 1fr; }
-  .p-side { display: none; }
-  .p-k { font-size: 22px; }
-  .story-why { font-size: 19px; }
+  .story.has-thumb { grid-template-columns: minmax(0, 1fr) 104px; gap: 0 14px; }
+  .s-thumb { margin-top: 24px; }
+  .s-thumb .n { display: none; }
+  .s-h { font-size: 20px; }
+  .s-more { padding-left: 12px; }
   .cov li { grid-template-columns: 1fr; gap: 0; }
   .unfold li { grid-template-columns: 1fr; gap: 2px; }
   .prow { grid-template-columns: 1fr; gap: 10px; }
@@ -366,19 +351,18 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
 </style>
 </head>
 <body>
-<div class="ambient" id="ambient"></div>
 <header class="bar"><div class="bar-in">
-  <a class="mark" href="#/">AI Brief</a>
-  <nav class="nav"><a href="#/" id="nav-today">Today</a><a href="#/earlier" id="nav-earlier">Earlier</a><a href="#launches" id="nav-launches">Launches</a><a href="#models" id="nav-models">Models</a><a href="#repos" id="nav-repos">Repos</a><a href="#videos" id="nav-videos">Videos</a></nav>
+  <a class="mark" href="#news">AI Brief</a>
+  <nav class="nav"><a href="#news" id="nav-news">News</a><a href="#models" id="nav-models">Models</a><a href="#launches" id="nav-launches">Launches</a><a href="#videos" id="nav-videos">Videos</a><a href="#repos" id="nav-repos">Repos</a></nav>
   <span class="upd" id="updated"></span>
 </div></header>
 
 <main>
-  <div class="view" id="view-news"><div class="room" id="room"></div></div>
-  <div class="view" id="view-launches" hidden><div class="repos-wrap" id="launches-room"></div></div>
+  <div class="view" id="view-news"><div class="paper" id="news-room"></div></div>
   <div class="view" id="view-models" hidden><div class="models-wrap" id="models-room"></div></div>
-  <div class="view" id="view-repos" hidden><div class="repos-wrap" id="repos-room"></div></div>
+  <div class="view" id="view-launches" hidden><div class="repos-wrap" id="launches-room"></div></div>
   <div class="view" id="view-videos" hidden><div class="models-wrap" id="videos-room"></div></div>
+  <div class="view" id="view-repos" hidden><div class="repos-wrap" id="repos-room"></div></div>
 </main>
 
 <dialog class="sheet" id="arrange-dlg" aria-labelledby="arrange-title"><div class="sheet-in">
@@ -413,21 +397,12 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
   const tag = s => `<span class="tag" style="--c:${color(s.layer)}">${esc(LAYER[s.layer]?.name || s.layer)}</span>`;
   const badge = s => s.status !== "confirmed" ? `<span class="badge ${s.status}">${s.status}</span>` : "";
   const outlets = n => `${n} outlet${n === 1 ? "" : "s"}`;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n ?? 0);
-  // How big a story is, in words, from how many independent outlets carry it.
-  const sizeWord = s => s.outlets >= 25 ? "Huge" : s.outlets >= 12 ? "Big" : s.outlets >= 6 ? "Notable" : "";
-  const FRONT = 7;
-
-  // Today is what broke in the last 24 hours, plus anything still pulling in new outlets now.
-  // Everything older waits under Earlier, grouped by day, for catching up.
   const ageH = t => (Date.now() - toDate(t)) / 36e5;
   // A storyline is dated by its newest development: a story that adds something new, not another
-  // outlet repeating old news. On Today, a storyline that started earlier leads with what's new.
+  // outlet repeating old news.
   const latest = s => s.latest_at || s.broke_at || s.first_seen;
-  const isToday = s => ageH(latest(s)) < 24;
-  const updateOf = s => isToday(s) && (s.developments || []).length > 1 && ageH(s.broke_at) >= 24 ? s.developments[0] : null;
-  const shown = s => { const u = updateOf(s); return u ? { kicker: u.kicker || s.kicker, why: u.why || s.why, ctx: s.kicker } : { kicker: s.kicker, why: s.why }; };
-  const TODAY = S.filter(isToday), EARLIER = S.filter(s => !isToday(s));
   const dayKey = t => { const d = toDate(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
   const dayName = t => {
     const d = toDate(t), y = new Date(); y.setDate(y.getDate() - 1);
@@ -435,246 +410,223 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
     if (dayKey(t) === dayKey(y.toISOString())) return "Yesterday";
     return d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
   };
-  // Today's stories say how long ago they broke; older ones give their day.
-  const whenOf = s => !isToday(s) ? toDate(latest(s)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
-    : updateOf(s) ? `New development · ${ago(latest(s))}` : ago(latest(s));
+  const shortDay = t => toDate(t).toLocaleDateString([], { month: "short", day: "numeric" });
+  const storyHref = id => "#s/" + encodeURIComponent(id);
+  const titleOf = s => s.headline || s.kicker;
+  const ytUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+  const thumbOf = v => v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+  const vidsOf = s => (s.videos || []).map(id => VID[id]).filter(Boolean);
 
   $("updated").textContent = "Updated " + generated.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
 
-  // Stories you've already stepped into are marked, so going deeper keeps showing you something new.
-  const seen = new Set();
-  try { JSON.parse(sessionStorage.getItem("seen") || "[]").forEach(i => seen.add(String(i))); } catch {}
-  const remember = id => { seen.add(String(id)); try { sessionStorage.setItem("seen", JSON.stringify([...seen])); } catch {} };
+  // What's new since your last visit. The mark holds for the whole visit, so reloading doesn't clear it.
+  let since = "";
+  try {
+    since = sessionStorage.getItem("since");
+    if (since === null) { since = localStorage.getItem("lastVisit") || ""; sessionStorage.setItem("since", since); }
+    localStorage.setItem("lastVisit", new Date().toISOString());
+  } catch {}
+  const isFresh = s => !!since && toDate(latest(s)) > new Date(since);
 
-  // ---------- Where you are: a path of rooms, kept in the address bar ----------
-  // "#/" is the front page, "#/L:chips" a field, "#/L:chips/12/-40" stories reached from there.
-  const parse = () => {
-    const h = location.hash;
-    if (h.startsWith("#models")) return { view: "models", path: [] };
-    if (h.startsWith("#repos")) return { view: "repos", path: [] };
-    if (h.startsWith("#launches")) return { view: "launches", path: [] };
-    if (h.startsWith("#videos")) return { view: "videos", path: [] };
-    return { view: "news", path: h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent) };
-  };
-  const href = path => "#/" + path.map(encodeURIComponent).join("/");
-  const label = seg => seg === "earlier" ? "Earlier" : seg.startsWith("L:") ? (LAYER[seg.slice(2)]?.name || seg.slice(2)) : (byId[seg]?.kicker || "Story");
+  // Stories you've opened are dimmed, so the ones you haven't read stand out.
+  const readIds = new Set();
+  try { JSON.parse(localStorage.getItem("readStories") || "[]").forEach(i => readIds.add(String(i))); } catch {}
+  const markRead = id => { readIds.add(String(id)); try { localStorage.setItem("readStories", JSON.stringify([...readIds].slice(-500))); } catch {} };
 
-  function trail(path) {
-    const crumbs = [`<a href="#/">Today</a>`];
-    path.slice(0, -1).forEach((seg, i) => crumbs.push(`<a href="${href(path.slice(0, i + 1))}">${esc(label(seg))}</a>`));
-    if (path.length) crumbs.push(`<span class="here">${esc(label(path.at(-1)))}</span>`);
-    const dots = Array.from({ length: Math.max(4, path.length + 1) }, (_, i) => `<i class="${i <= path.length ? "on" : ""}"></i>`).join("");
-    return `<nav class="trail" aria-label="Trail">${crumbs.join('<span class="sep">›</span>')}<span class="depth" title="Depth ${path.length}">${dots}</span></nav>`;
+  // ---------- News: the newsletter ----------
+  const newsRoom = $("news-room");
+  const openIds = new Set();
+  let field = "all", newsPainted = false;
+  const FIELDS = D.layers.map(l => ({ ...l, n: S.filter(s => s.layer === l.key).length })).filter(l => l.n);
+
+  function storyHTML(s, lead) {
+    const id = String(s.id), open = openIds.has(id), vids = vidsOf(s), devs = s.developments || [];
+    const developing = devs.length > 1;
+    const when = developing && ageH(s.broke_at) >= 24 ? `Developing since ${shortDay(s.broke_at)} · updated ${ago(latest(s))}` : ago(latest(s));
+    const latestBox = developing && devs[0].why && devs[0].why !== s.why
+      ? `<p class="s-latest"><b>Latest, ${ago(devs[0].at)}:</b>${esc(devs[0].kicker)}. ${esc(devs[0].why)}</p>` : "";
+    const inside = [vids.length ? `▶ ${plural(vids.length, "video")}` : "", developing ? plural(devs.length, "update") : "",
+                    plural(s.coverage.length, "article")].filter(Boolean).join(" · ");
+    const thumb = vids[0] ? `<button class="s-thumb" type="button" data-play="${esc(id)}|${esc(vids[0].id)}" aria-label="Play: ${esc(vids[0].title)}">
+        <img loading="lazy" src="${esc(thumbOf(vids[0]))}" alt=""><span class="play">▶</span>${vids.length > 1 ? `<span class="n">${vids.length} videos</span>` : ""}</button>` : "";
+    return `<article class="story${lead ? " lead" : ""}${thumb ? " has-thumb" : ""}${open ? " open" : ""}${readIds.has(id) ? " read" : ""}" id="s-${esc(id)}" data-id="${esc(id)}"${lead ? ' data-lead="1"' : ""} tabindex="-1">
+      <div class="s-body">
+        <div class="s-meta">${isFresh(s) ? `<span class="s-new">New</span>` : ""}${tag(s)}${badge(s)}<span>${when}</span><span>${outlets(s.outlets)}</span>${s.rising >= 3 ? `<span class="rise">+${s.rising} in the last 12h</span>` : ""}</div>
+        <h3 class="s-h"><button type="button" data-toggle="${esc(id)}">${esc(titleOf(s))}</button></h3>
+        <p class="s-dek">${esc(s.why)}</p>
+        ${latestBox}
+        <div class="s-acts">
+          <a class="chip primary" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(s.best.publisher)} ↗</a>
+          <button class="chip toggle" type="button" data-toggle="${esc(id)}" aria-expanded="${open}">${open ? "Close" : inside}</button>
+        </div>
+      </div>
+      ${thumb}
+      ${open ? moreHTML(s, vids) : ""}
+    </article>`;
   }
 
-  // One doorway into another story.
-  function portal(s, path, opts = {}) {
-    const why = opts.why ? `<span class="p-why-tag">${esc(opts.why)}</span>` : "";
-    const v = shown(s);
-    const top = `<span class="p-top"><span class="p-when">${whenOf(s)}</span>${why}</span>`;
-    const size = sizeWord(s) ? `<span class="size">${sizeWord(s)}</span>` : "";
-    return `<li><a class="portal ${opts.lead ? "lead" : ""} ${seen.has(String(s.id)) ? "seen" : ""}" href="${href([...path, String(s.id)])}" style="--c:${color(s.layer)}">
-      <span class="p-body">${top}<span class="p-k">${esc(v.kicker)}</span>${v.ctx ? `<span class="p-ctx">Part of: ${esc(v.ctx)}</span>` : ""}<span class="p-s">${esc(v.why)}</span></span>
-      <span class="p-side">${size}<span>${outlets(s.outlets)}${s.rising ? ` · <span class="rise">+${s.rising}</span>` : ""}</span><span class="seen-l">seen</span><span class="go" aria-hidden="true">→</span></span>
-    </a></li>`;
-  }
-  const portals = (list, path, whyOf, lead) => `<ol class="portals">${list.map((s, i) => portal(s, path, { why: whyOf?.(s), lead: lead && i === 0 })).join("")}</ol>`;
-
-  // An endless list: the first few doors, then more as you scroll, until every story is reachable.
-  // Each room hands over its queue ({s, why}); the page keeps one stream for the room on screen.
-  const STEP = 6;
-  let stream = null;
-  const unseenFirst = list => [...list].sort((a, b) => seen.has(String(a.s.id)) - seen.has(String(b.s.id)));
-  function endless(queue, path, first, lead) {
-    stream = { queue, path, shown: Math.min(first, queue.length) };
-    return `<ol class="portals" id="stream">${queue.slice(0, stream.shown).map((q, i) => portal(q.s, path, { why: q.why, lead: lead && i === 0 })).join("")}</ol>${moreButton()}`;
-  }
-  const moreButton = () => stream.shown < stream.queue.length
-    ? `<button class="more-stories" id="more-stories">More stories <small>${stream.queue.length - stream.shown} left</small></button>` : "";
-  function more() {
-    if (!stream || stream.shown >= stream.queue.length) return;
-    const next = stream.queue.slice(stream.shown, stream.shown + STEP);
-    stream.shown += next.length;
-    $("stream").insertAdjacentHTML("beforeend", next.map(q => portal(q.s, stream.path, { why: q.why })).join(""));
-    $("more-stories").outerHTML = moreButton() || `<p class="stream-end">That's all of them${stream.path.length ? "" : ` from today. <a href="#/earlier">Catch up on earlier →</a>`}</p>`;
-    watchMore();
-  }
-  // Scrolling near the end loads the next few; the button works too.
-  const moreObserver = "IntersectionObserver" in window ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { rootMargin: "300px" }) : null;
-  function watchMore() { moreObserver?.disconnect(); const b = $("more-stories"); if (b && moreObserver) moreObserver.observe(b); }
-  document.addEventListener("click", e => { if (e.target.closest("#more-stories")) more(); });
-
-  // ---------- Rooms ----------
-  function frontRoom() {
-    const hr = new Date().getHours();
-    const part = hr < 12 ? "morning" : hr < 18 ? "afternoon" : "evening";
-    const top = TODAY.slice(0, FRONT);
-    const fields = D.layers.map(l => ({ ...l, n: S.filter(s => s.layer === l.key).length })).filter(l => l.n);
-    const justIn = [...TODAY].sort((a, b) => toDate(latest(b)) - toDate(latest(a))).slice(0, 10);
-    const catchup = EARLIER.length ? `<a class="catchup" href="#/earlier"><span><b>Catch up on earlier</b><span>${EARLIER.length} storylines from before the last 24 hours, by day</span></span><i>→</i></a>` : "";
-    return {
-      glow: top[0] ? top[0].layer : "models",
-      html: `${trail([])}
-        <div class="eyebrow">${new Date().toLocaleDateString([], {weekday: "long", month: "long", day: "numeric"})}</div>
-        ${top.length
-          ? `<h1 class="hello">${["One", "Two", "Three", "Four", "Five", "Six", "Seven"][top.length - 1] || top.length} things this ${part}. <em>Step into any of them.</em></h1>
-             <p class="room-sub">${TODAY.length} storylines from the last 24 hours${D.filtered ? `, ${D.filtered} more skipped as noise` : ""}.</p>`
-          : `<h1 class="hello">Quiet so far today.</h1><p class="quiet-day">Nothing new has broken in the last 24 hours yet.</p>`}
-        ${justIn.length > 2 ? `<section class="justin"><div class="justin-h"><span class="live"></span><span class="eyebrow">Just in</span></div>
-          <div class="band">${justIn.map((s, i) => `<a class="ji" href="${href([String(s.id)])}" style="--c:${color(s.layer)};--i:${i}"><span class="ji-t">${ago(latest(s))}${updateOf(s) ? " · update" : ""}</span><span class="ji-k">${esc(shown(s).kicker)}</span></a>`).join("")}</div></section>` : ""}
-        ${top.length ? `<section class="deeper" style="margin-top:30px">${endless(TODAY.map(s => ({ s })), [], FRONT, true)}</section>` : ""}
-        ${catchup}
-        <section class="fields"><span class="eyebrow">Or enter through a part of the stack</span>
-          <div class="fields-list">${fields.map(l => `<a class="field" href="${href(["L:" + l.key])}" style="--c:${color(l.key)}">${esc(l.name)}<small>${l.n}</small></a>`).join("")}</div>
-        </section>
-        <div class="foot"><span>Reading ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model.</span>
-          <span class="keys"><kbd>1</kbd>–<kbd>7</kbd> step in · <kbd>Esc</kbd> step back</span></div>`,
-    };
+  // Everything nested inside a story, shown when it's opened.
+  function moreHTML(s, vids) {
+    const id = String(s.id), devs = s.developments || [];
+    const watch = vids.length
+      ? `<div class="sub-h"><h4>Watch</h4><span>explainers on YouTube</span></div>
+         <div class="player" id="player-${esc(id)}" hidden></div>
+         <div class="vids">${vids.map(v => `<div class="vid" data-vid="${esc(v.id)}">
+             <button class="th" type="button" data-play="${esc(id)}|${esc(v.id)}" aria-label="Play: ${esc(v.title)}"><img loading="lazy" src="${esc(thumbOf(v))}" alt=""><span class="play">▶</span></button>
+             <a class="vt" href="${ytUrl(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+             <span class="vm">${esc(v.channel)} · ${fmt(v.views)} views · ${ago(v.published)}</span></div>`).join("")}</div>`
+      : `<div class="sub-h"><h4>Watch</h4></div>
+         <p class="ytsearch">No explainer video matched this story yet. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.kicker)}" target="_blank" rel="noopener">Search YouTube for “${esc(s.kicker)}” ↗</a></p>`;
+    const timeline = devs.length > 1 ? `<div class="sub-h"><h4>How it unfolded</h4><span>${plural(devs.length, "development")}, newest first</span></div>
+      <div class="unfold"><ol>${devs.map(d => `<li><span class="u-when">${toDate(d.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}<small>${ageH(d.at) < 24 ? ago(d.at) : ""}</small></span>
+        <a href="${esc(d.best.url)}" target="_blank" rel="noopener"><b>${esc(d.kicker)}</b><p>${esc(d.why)}</p><span>${outlets(d.outlets)} · read at ${esc(d.best.publisher)}</span></a></li>`).join("")}</ol></div>` : "";
+    const sources = `<div class="sub-h"><h4>Sources</h4><span>${outlets(s.outlets)}${s.broke ? ` · first reported by <a href="${esc(s.broke.url)}" target="_blank" rel="noopener">${esc(s.broke.publisher)}</a>` : ""}</span></div>
+      ${s.angles.length > 1 ? `<details class="more"><summary>${s.angles.length} angles on this story</summary>${s.angles.map(a => `
+        <a class="angle" href="${esc(a.best.url)}" target="_blank" rel="noopener"><b>${esc(a.kicker)}</b><p>${esc(a.summary)}</p><span>${outlets(a.outlets)} · read at ${esc(a.best.publisher)}</span></a>`).join("")}</details>` : ""}
+      <details class="more"><summary>All coverage (${s.coverage.length})</summary><ul class="cov">${s.coverage.map(c => `<li><span class="p">${esc(c.publisher)}</span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a></li>`).join("")}</ul></details>`;
+    const rel = (s.doors || []).map(d => ({ o: byId[d.id], why: d.why })).filter(x => x.o).slice(0, 6);
+    const related = rel.length ? `<div class="sub-h"><h4>Related stories</h4></div>
+      <ul class="rel">${rel.map(({ o, why }) => `<li><button type="button" data-goto="${esc(o.id)}" style="--c:${color(o.layer)}"><small>${esc(why)}</small><b>${esc(titleOf(o))}</b><span>${ago(latest(o))} · ${outlets(o.outlets)}</span></button></li>`).join("")}</ul>` : "";
+    return `<div class="s-more">${watch}${timeline}${sources}${related}<button class="chip close-more" type="button" data-toggle="${esc(id)}">Close ▴</button></div>`;
   }
 
-  function earlierRoom(path) {
+  // Model releases from the last week, a short band that leads to the Models page.
+  function modelBand() {
+    const recent = M.labs.flatMap(l => l.releases.map(m => ({ ...m, lab: l.lab })))
+      .filter(m => ageH(m.date) < 24 * 7).sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 12);
+    if (!recent.length) return "";
+    return `<section class="mband"><div class="mband-h"><span class="eyebrow">Model releases this week</span><a href="#models">All model releases →</a></div>
+      <div class="mband-l">${recent.map(m => `<a class="mchip" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}"><b>${esc(m.model)}</b><span>${esc(m.lab)} · ${shortDay(m.date)}</span></a>`).join("")}</div></section>`;
+  }
+
+  function renderNews() {
+    const nNew = S.filter(isFresh).length;
+    if (field === "new" && !nNew) field = "all";
+    const list = S.filter(s => field === "all" || (field === "new" ? isFresh(s) : s.layer === field));
+    // One section per day, newest day first; within a day the biggest stories first (the list
+    // arrives sorted by heat).
     const days = new Map();
-    // One group per day for the last three days; anything that broke before that is one group.
-    for (const s of [...EARLIER].sort((a, b) => toDate(latest(b)) - toDate(latest(a)))) {
-      const old = ageH(latest(s)) >= 24 * 3;
-      const k = old ? "older" : dayKey(latest(s));
-      if (!days.has(k)) days.set(k, { name: old ? "Before that" : dayName(latest(s)), list: [] });
+    for (const s of list) {
+      const k = dayKey(latest(s));
+      if (!days.has(k)) days.set(k, { at: latest(s), list: [] });
       days.get(k).list.push(s);
     }
-    // Within a day, the biggest stories first (the list arrives sorted by heat).
-    const heat = new Map(S.map((s, i) => [s.id, i]));
-    return {
-      glow: EARLIER[0] ? EARLIER[0].layer : "models",
-      html: `${trail(path)}
-        <div class="eyebrow">Catching up</div>
-        <h1 class="hello">Earlier</h1>
-        <p class="room-sub">${EARLIER.length ? `${EARLIER.length} storylines from before the last 24 hours, newest day first. Still worth knowing, no longer the news.` : "Nothing older yet."}</p>
-        ${[...days.values()].map(d => `<section class="day-group"><div class="deeper-h"><h2>${esc(d.name)}</h2><span>${d.list.length} stor${d.list.length === 1 ? "y" : "ies"}</span></div>
-          ${portals(d.list.sort((a, b) => heat.get(a.id) - heat.get(b.id)), path)}</section>`).join("")}
-        <a class="catchup" href="#/"><span><b>Back to today</b><span>${TODAY.length} storylines from the last 24 hours</span></span><i>→</i></a>`,
-    };
+    const byDay = [...days.values()].sort((a, b) => toDate(b.at) - toDate(a.at));
+    const chip = (key, label, n, extra = "") => `<button class="fchip${key === "new" ? " new" : ""}" type="button" data-field="${key}" aria-pressed="${field === key}"${extra}>${label} <small>${n}</small></button>`;
+    newsRoom.innerHTML = `
+      <header class="mast">
+        <div class="eyebrow">${new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</div>
+        <h1>The AI Brief</h1>
+        <p>${S.length} stories from ${D.sources.outlets} outlets over the last ${Math.round(D.window_hours / 24)} days · updated ${ago(D.generated)}</p>
+      </header>
+      <nav class="filters" aria-label="Sections">
+        ${chip("all", "All", S.length)}
+        ${nNew ? chip("new", "New since your last visit", nNew) : ""}
+        ${FIELDS.map(l => chip(l.key, esc(l.name), l.n, ` data-c style="--c:${color(l.key)}"`)).join("")}
+      </nav>
+      ${field === "all" || field === "models" ? modelBand() : ""}
+      ${byDay.length ? byDay.map((d, di) => `<section class="day"><div class="dayh"><h2>${esc(dayName(d.at))}</h2><span>${d.list.length} ${d.list.length === 1 ? "story" : "stories"}</span></div>
+        ${d.list.map((s, i) => storyHTML(s, field === "all" && di === 0 && i === 0)).join("")}</section>`).join("")
+        : `<p class="empty-news">No stories here yet.</p>`}
+      <div class="foot"><span>Reading ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model${D.filtered ? `; ${D.filtered} more stories were skipped as noise` : ""}.</span>
+        <span class="keys"><kbd>j</kbd> <kbd>k</kbd> next and previous story · <kbd>o</kbd> open or close it</span></div>`;
+    newsPainted = true;
   }
 
-  function fieldRoom(key, path) {
-    const l = LAYER[key];
-    const list = S.filter(s => s.layer === key);
-    const others = D.layers.filter(o => o.key !== key && S.some(s => s.layer === o.key));
-    return {
-      glow: key,
-      html: `${trail(path)}
-        <div class="eyebrow" style="color:${color(key)}">Part of the stack</div>
-        <h1 class="hello">${esc(l?.name || key)}</h1>
-        <p class="room-sub">${esc(l?.hint || "")}</p>
-        <section class="deeper" style="margin-top:34px">${endless(list.map(s => ({ s })), path, 8, true)}</section>
-        <section class="fields"><span class="eyebrow">Next door</span>
-          <div class="fields-list">${others.map(o => `<a class="field" href="${href(["L:" + o.key])}" style="--c:${color(o.key)}">${esc(o.name)}</a>`).join("")}</div>
-        </section>`,
-    };
+  function paintStory(id) {
+    const el = $("s-" + id);
+    if (!el || !byId[id]) return null;
+    el.outerHTML = storyHTML(byId[id], el.dataset.lead === "1");
+    return $("s-" + id);
   }
-
-  function storyRoom(s, path) {
-    remember(s.id);
-    const onPath = new Set(path);
-    const doors = s.doors.filter(d => !onPath.has(String(d.id)) && byId[d.id]);
-    // Unvisited doors first, so every step offers something new; visited ones stay reachable.
-    doors.sort((a, b) => seen.has(String(a.id)) - seen.has(String(b.id)));
-    // The closest stories first; after them the rest of today, same part of the stack first, so
-    // there is always somewhere else to go.
-    const taken = new Set([String(s.id), ...path, ...doors.map(d => String(d.id))]);
-    const rest = S.filter(o => !taken.has(String(o.id)));
-    const queue = [
-      ...doors.map(d => ({ s: byId[d.id], why: d.why })),
-      ...unseenFirst(rest.filter(o => o.layer === s.layer).map(o => ({ s: o, why: `More in ${LAYER[o.layer]?.name || o.layer}` }))),
-      ...unseenFirst(rest.filter(o => o.layer !== s.layer).map(o => ({ s: o, why: isToday(o) ? "Also today" : "Earlier" }))),
-    ];
-    const max = Math.max(1, ...s.momentum);
-    const spark = `<span class="spark" title="Outlets joining, ${D.bucket_hours}h slots">${s.momentum.map((v, i) => `<i class="${i >= s.momentum.length - 2 ? "now" : ""}" style="height:${Math.max(1, v / max * 16)}px"></i>`).join("")}</span>`;
-    return {
-      glow: s.layer,
-      html: `${trail(path)}
-        <div class="meta">${tag(s)}${badge(s)}${s.lenses.map(l => `<span class="tag">AI × ${esc(l)}</span>`).join("")}</div>
-        <h1 class="story-k">${esc(s.kicker)}</h1>
-        ${s.headline && s.headline !== s.kicker ? `<p class="story-h">${esc(s.headline)}</p>` : ""}
-        <p class="story-why">${esc(s.why)}</p>
-        <div class="facts">${spark}<span>${outlets(s.outlets)}</span>${s.rising ? `<span class="rise">+${s.rising} in the last 12h</span>` : `<span>last update ${ago(s.last_seen)}</span>`}${sizeWord(s) ? `<span class="size">${sizeWord(s)}</span>` : ""}</div>
-        <div class="acts">
-          <a class="btn primary" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(s.best.publisher)} <small>best source</small></a>
-          ${s.broke.url !== s.best.url ? `<a class="btn" href="${esc(s.broke.url)}" target="_blank" rel="noopener">${esc(s.broke.publisher)} <small>broke it ${ago(s.broke.time)}</small></a>` : ""}
-        </div>
-        ${(s.videos || []).length ? `<section class="watch"><div class="deeper-h"><h2>Watch</h2><span>explainers on YouTube</span></div>
-          <div class="vids">${s.videos.map(id => VID[id]).filter(Boolean).map(v => vidCard(v, false)).join("")}</div></section>` : ""}
-        ${(s.developments || []).length > 1 ? `<section class="unfold"><div class="deeper-h"><h2>How it unfolded</h2><span>${s.developments.length} developments</span></div>
-          <ol>${s.developments.map(d => `<li><span class="u-when">${toDate(d.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}<small>${ageH(d.at) < 24 ? ago(d.at) : ""}</small></span>
-            <a href="${esc(d.best.url)}" target="_blank" rel="noopener"><b>${esc(d.kicker)}</b><p>${esc(d.why)}</p><span>${outlets(d.outlets)} · read at ${esc(d.best.publisher)}</span></a></li>`).join("")}</ol></section>` : ""}
-        ${s.angles.length > 1 ? `<details class="more"><summary>${s.angles.length} angles on this</summary>${s.angles.map(a => `
-          <a class="angle" href="${esc(a.best.url)}" target="_blank" rel="noopener"><b>${esc(a.kicker)}</b><p>${esc(a.summary)}</p><span>${outlets(a.outlets)} · read at ${esc(a.best.publisher)}</span></a>`).join("")}</details>` : ""}
-        <details class="more"><summary>All coverage (${s.coverage.length})</summary><ul class="cov">${s.coverage.map(c => `<li><span class="p">${esc(c.publisher)}</span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a></li>`).join("")}</ul></details>
-        ${queue.length ? `<section class="deeper"><div class="deeper-h"><h2>Go deeper</h2><span>${doors.length} closely connected</span></div>
-          ${endless(queue, path, Math.max(5, Math.min(doors.length, 8)), false)}</section>` : ""}
-        <div class="foot"><span class="keys"><kbd>1</kbd>–<kbd>9</kbd> go deeper · <kbd>Esc</kbd> step back</span></div>`,
-    };
+  function toggle(id, open = !openIds.has(id)) {
+    if (open) { openIds.add(id); markRead(id); } else openIds.delete(id);
+    const el = paintStory(id);
+    // Closing a long story shouldn't leave you somewhere below it.
+    if (!open && el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+    return el;
   }
-
-  function roomFor(path) {
-    if (!path.length) return frontRoom();
-    if (path.length === 1 && path[0] === "earlier") return earlierRoom(path);
-    const last = path.at(-1);
-    if (last.startsWith("L:")) return fieldRoom(last.slice(2), path);
-    const s = byId[last];
-    return s ? storyRoom(s, path) : frontRoom();
+  // Videos play right in the story.
+  function play(id, vid) {
+    if (!openIds.has(id)) toggle(id, true);
+    const el = $("s-" + id), p = $("player-" + id), v = VID[vid];
+    if (!el || !p || !v) return;
+    p.hidden = false;
+    p.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <p>${esc(v.title)} · ${esc(v.channel)} · <a href="${ytUrl(vid)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>`;
+    el.querySelectorAll(".vid").forEach(x => x.classList.toggle("playing", x.dataset.vid === vid));
+    p.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
+  function openStory(id) {
+    if (!byId[id]) return;
+    if (!$("s-" + id)) { field = "all"; renderNews(); }
+    const el = toggle(id, true);
+    if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: "smooth" });
+    el.classList.add("flash");
+    el.focus({ preventScroll: true });
+  }
+  newsRoom.addEventListener("click", e => {
+    const t = e.target.closest("[data-field],[data-play],[data-goto],[data-toggle]");
+    if (!t) return;
+    if (t.dataset.field) { field = t.dataset.field; renderNews(); return; }
+    if (t.dataset.play) { const [id, vid] = t.dataset.play.split("|"); play(id, vid); return; }
+    if (t.dataset.goto) {
+      const h = storyHref(t.dataset.goto);
+      if (location.hash === h) openStory(t.dataset.goto); else location.hash = h;
+      return;
+    }
+    toggle(t.dataset.toggle);
+  });
 
-  // ---------- Moving between rooms ----------
-  const room = $("room");
-  let current = null, busy = null;
+  // ---------- Pages, kept in the address bar ----------
+  // "#news" the newsletter, "#s/12" one story opened in it, "#models", "#launches", ...
+  const VIEWS = ["news", "models", "launches", "videos", "repos"];
+  const parse = () => {
+    const h = location.hash.replace(/^#\/?/, "");
+    const view = VIEWS.find(v => v !== "news" && h.startsWith(v));
+    if (view) return { view };
+    const segs = h.split("/").filter(Boolean).map(decodeURIComponent);
+    // Links to the old page ("#/L:chips/12/-40") open the last story in them.
+    const story = segs[0] === "s" ? segs[1] : segs.reverse().find(x => /^-?\d+$/.test(x));
+    return { view: "news", story };
+  };
+  let curView = null;
   function go(state) {
-    const prevDepth = current ? current.path.length : 0;
-    for (const v of ["news", "launches", "models", "repos", "videos"]) $("view-" + v).hidden = state.view !== v;
-    const tab = state.view !== "news" ? state.view : state.path[0] === "earlier" ? "earlier" : "today";
-    for (const t of ["today", "earlier", "launches", "models", "repos", "videos"]) {
-      if (t === tab) $("nav-" + t).setAttribute("aria-current", "page"); else $("nav-" + t).removeAttribute("aria-current");
+    for (const v of VIEWS) {
+      $("view-" + v).hidden = state.view !== v;
+      if (v === state.view) $("nav-" + v).setAttribute("aria-current", "page"); else $("nav-" + v).removeAttribute("aria-current");
     }
     // On a narrow screen the tabs scroll sideways; keep the current one in view.
-    const nav = document.querySelector(".nav"), cur = $("nav-" + tab);
+    const nav = document.querySelector(".nav"), cur = $("nav-" + state.view);
     if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
-    const first = !current || current.view !== "news" || state.view !== "news";
-    current = state;
+    const from = curView;
+    curView = state.view;
     if (state.view !== "news") {
       ({ launches: renderLaunches, models: renderModels, repos: renderRepos, videos: renderVideos })[state.view]();
-      document.documentElement.style.setProperty("--glow", "var(--open)");
-      $("ambient").style.setProperty("--glow-k", "10");
       window.scrollTo({ top: 0 });
       return;
     }
-    const r = roomFor(state.path);
-    const paint = () => {
-      room.className = "room";
-      room.innerHTML = r.html;
-      document.documentElement.style.setProperty("--glow", color(r.glow));
-      // The deeper you go the stronger the room's own colour.
-      $("ambient").style.setProperty("--glow-k", String(Math.min(30, 12 + state.path.length * 5)));
-      window.scrollTo({ top: 0 });
-      void room.offsetWidth;
-      room.classList.add(state.path.length >= prevDepth ? "in-in" : "in-up");
-      room.querySelector("h1")?.focus?.({ preventScroll: true });
-      watchMore();
-    };
-    clearTimeout(busy);
-    if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) return paint();
-    room.className = "room " + (state.path.length >= prevDepth ? "out-in" : "out-up");
-    busy = setTimeout(paint, 190);
+    if (!newsPainted) renderNews();
+    if (state.story && byId[state.story]) requestAnimationFrame(() => openStory(state.story));
+    else if (from !== "news") window.scrollTo({ top: 0 });
   }
   window.addEventListener("hashchange", () => go(parse()));
 
+  // j / k move between stories, o opens or closes the one you're on.
   document.addEventListener("keydown", e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || current?.view !== "news") return;
-    if (e.key === "Escape" || (e.key === "Backspace" && !/input|textarea/i.test(e.target.tagName))) {
-      if (!current.path.length) return;
-      e.preventDefault();
-      location.hash = href(current.path.slice(0, -1));
-    } else if (/^[1-9]$/.test(e.key)) {
-      const links = room.querySelectorAll(".portal");
-      const a = links[Number(e.key) - 1]; if (a) location.hash = a.getAttribute("href");
+    if (e.metaKey || e.ctrlKey || e.altKey || curView !== "news" || /input|textarea|select/i.test(e.target.tagName)) return;
+    const items = [...newsRoom.querySelectorAll(".story")];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement?.closest?.(".story"));
+    if (e.key === "j" || e.key === "k") {
+      const i = at < 0 ? 0 : Math.max(0, Math.min(items.length - 1, at + (e.key === "j" ? 1 : -1)));
+      items[i].focus({ preventScroll: true });
+      items[i].scrollIntoView({ block: "start", behavior: "smooth" });
+    } else if (e.key === "o" && at >= 0) {
+      toggle(items[at].dataset.id)?.focus({ preventScroll: true });
+    } else if (e.key === "Escape" && at >= 0 && openIds.has(items[at].dataset.id)) {
+      toggle(items[at].dataset.id, false)?.focus({ preventScroll: true });
     }
   });
 
@@ -870,7 +822,7 @@ dialog.sheet::backdrop { background: rgba(10, 10, 12, .35); backdrop-filter: blu
         <img loading="lazy" src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}" alt=""><span class="play">▶</span></a>
       <a class="vt" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
       <span class="vm">${esc(v.channel)} · ${fmt(v.views)} views · ${ago(v.published)}</span>
-      ${withStory && v.explains && byId[v.explains.id] ? `<span class="vx">Explains <a href="${href([String(v.explains.id)])}">${esc(v.explains.kicker)}</a></span>` : ""}</div>`;
+      ${withStory && v.explains && byId[v.explains.id] ? `<span class="vx">Explains <a href="${storyHref(v.explains.id)}">${esc(v.explains.kicker)}</a></span>` : ""}</div>`;
   }
   let vidShown = 12;
   function renderVideos() {

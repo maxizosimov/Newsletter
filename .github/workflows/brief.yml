@@ -1,7 +1,9 @@
 name: Brief
 
-# Every hour, at 17 past (GitHub delays runs queued on the hour). Small hourly sweeps keep the news
-# fresh and keep up with the backlog better than a few big ones; minutes are free on a public repo.
+# Runs back to back: each run starts the next one when it finishes (see "Queue the next run"), since
+# GitHub fires scheduled runs far less often than asked (about every 12 hours here, not hourly), and
+# the triage model on the runner's CPU reads only ~50 stories a run. The hourly schedule just restarts
+# the chain if it ever breaks. Minutes are free on a public repo.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -13,6 +15,7 @@ on:
     paths: ["newsletter/**", "requirements.txt", ".github/workflows/brief.yml"]
 
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -97,6 +100,14 @@ jobs:
         if: always()
         with:
           path: output
+
+      # Start the next run now. It waits in the "brief" queue until this one is done, and GitHub keeps
+      # at most one waiting, so runs never pile up.
+      - name: Queue the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run brief.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
 
   # Rebuild only the page from the database on the data branch: no models, no news fetching.
   publish:

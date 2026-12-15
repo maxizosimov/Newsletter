@@ -64,7 +64,7 @@ jobs:
         run: |
           mkdir -p data
           if git fetch --depth 1 origin data; then
-            git show FETCH_HEAD:newsletter.db > data/newsletter.db
+            .github/restore-db.sh
           else
             echo "No data branch yet, starting fresh"
           fi
@@ -85,21 +85,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -u -m newsletter
 
-      - name: Save database to the data branch
-        if: always()
-        run: |
-          # The branch is always a single commit, so the repo doesn't grow with every run.
-          cd data
-          git init -q -b data
-          git add newsletter.db
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -qm "Update data"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
-
+      # Before saving, so the page still goes out if saving fails.
       - uses: actions/upload-pages-artifact@v3
         if: always()
         with:
           path: output
+
+      - name: Save database to the data branch
+        if: always()
+        run: |
+          # GitHub refuses files over 100 MB, so the database is vacuumed and compressed (and old
+          # articles dropped if it is still too big) into a fresh folder holding only that file.
+          rm -rf "$RUNNER_TEMP/store" && mkdir -p "$RUNNER_TEMP/store"
+          python -m newsletter.store pack data/newsletter.db "$RUNNER_TEMP/store/newsletter.db.zst"
+          # The branch is always a single commit, so the repo doesn't grow with every run.
+          cd "$RUNNER_TEMP/store"
+          git init -q -b data
+          git add newsletter.db.zst
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Update data"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
 
       # Start the next run now. It waits in the "brief" queue until this one is done, and GitHub keeps
       # at most one waiting, so runs never pile up.
@@ -131,7 +136,7 @@ jobs:
         run: |
           mkdir -p data
           git fetch --depth 1 origin data
-          git show FETCH_HEAD:newsletter.db > data/newsletter.db
+          .github/restore-db.sh
 
       - name: Render the page
         run: python -m newsletter render
@@ -142,7 +147,8 @@ jobs:
 
   deploy:
     needs: [build, publish]
-    if: always() && (needs.build.result == 'success' || needs.publish.result == 'success')
+    # A failed build still publishes the page it wrote (a failed save must not freeze the page).
+    if: always() && (needs.build.result == 'success' || needs.build.result == 'failure' || needs.publish.result == 'success')
     concurrency:
       group: pages
       cancel-in-progress: false

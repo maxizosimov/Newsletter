@@ -354,6 +354,83 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
 .repolist .day-h { padding: 26px 0 8px; font: 700 14px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--ink); }
 .repolist .none { padding: 22px 0; font: 400 13px/1.5 var(--mono); color: var(--ink-2); }
 
+/* ---------- The front page by interest: sections, search, My feed ---------- */
+.newsbar { display: flex; align-items: stretch; gap: 0 28px; border-bottom: 1px solid var(--rule); }
+.newsbar .filters { flex: 1; min-width: 0; border-bottom: 0; }
+.finder { flex: none; display: flex; align-items: center; gap: 18px; }
+.q { width: 230px; padding: 8px 0 7px 22px; border: 0; border-bottom: 1px solid var(--ink-2); border-radius: 0; background: transparent; color: var(--ink); font: 400 13.5px/1.2 var(--mono); outline: none;
+  background-image: radial-gradient(circle at 6px 6px, transparent 4px, var(--ink-2) 4px, var(--ink-2) 5.2px, transparent 5.4px), linear-gradient(45deg, transparent 45%, var(--ink-2) 45%, var(--ink-2) 58%, transparent 58%);
+  background-size: 14px 14px, 5px 5px; background-position: 0 50%, 9px calc(50% + 5px); background-repeat: no-repeat; }
+.q::placeholder { color: var(--ink-2); }
+.q:focus { border-bottom-color: var(--red); }
+.q::-webkit-search-cancel-button { -webkit-appearance: none; }
+.feed-btn { font: 700 12.5px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); padding: 6px 0 5px; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+.feed-btn:hover { color: var(--red); border-color: var(--red); }
+.sec { margin-top: 40px; }
+.sech { display: flex; align-items: baseline; gap: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.sech h2 { margin: 0; font: 700 22px/1 var(--label); letter-spacing: .06em; text-transform: uppercase; }
+.sech .hint { font-size: 15px; color: var(--ink-2); font-style: italic; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sech .n { margin-left: auto; font: 400 12px/1 var(--mono); color: var(--ink-2); }
+.sech .refold { font: 600 12px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.sech .refold:hover { color: var(--red); }
+.sec-empty { margin: 0; padding: 18px 0; border-bottom: 1px solid var(--rule); font: 400 13px/1.5 var(--mono); color: var(--ink-2); }
+.sec-strip { padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }
+.sec-strip .lbl { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 600 12px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.sec-strip .lbl a:hover { color: var(--red); }
+.sec-strip .card:first-child { padding-left: 0; border-left: 0; }
+.sec-strip .card .name { font-size: 18px; }
+.card.pinned .name::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 9px 0 1px; background: var(--red); transform: rotate(45deg); vertical-align: .2em; }
+.s-follow { font: 700 12px/1 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+.story.raw .s-h { font-weight: 500; }
+.story.raw .s-dek { font-size: 15.5px; }
+.divider { margin: 64px 0 0; padding-top: 16px; border-top: 2px solid var(--ink); display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.divider b { font: 700 clamp(26px, 3vw, 34px)/1 var(--label); letter-spacing: .04em; text-transform: uppercase; }
+.divider span { font-size: 15.5px; font-style: italic; color: var(--ink-2); }
+.divider + .sec { margin-top: 18px; }
+.sec.folded { margin-top: 28px; }
+.fold { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0 13px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.fold b { font: 700 18px/1 var(--label); letter-spacing: .06em; text-transform: uppercase; margin-right: 14px; }
+.fold small { font-size: 15px; font-style: italic; color: var(--ink-2); }
+.fold .t { font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+.fold:hover b, .fold:hover .t { color: var(--red); }
+.hidden-note { margin: 18px 0 0; font: 400 12.5px/1.5 var(--mono); color: var(--ink-2); }
+.hidden-note button { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); }
+.rail-edit { font: 600 12px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.rail-edit:hover { color: var(--red); }
+.rail-note b { color: var(--ink); font-weight: 500; }
+/* Search results */
+.results { padding-top: 26px; }
+.res-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.res-h h2 { margin: 0; font: 700 22px/1.1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
+.res-h h2 q { font-family: var(--serif); text-transform: none; letter-spacing: 0; font-weight: 600; }
+.res-sec { margin-top: 28px; }
+.res { list-style: none; margin: 0; padding: 0; }
+.res li > a, .res li > button { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: baseline; width: 100%; padding: 11px 0 12px; border-bottom: 1px solid var(--rule); }
+.res .d { font: 400 12px/1.4 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.res b { display: block; font: 600 17px/1.3 var(--serif); }
+.res small { display: block; margin-top: 3px; font: 600 11.5px/1.3 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.res li > a:hover b, .res li > button:hover b { color: var(--red); }
+.res .more-res { padding: 12px 0; font: 400 12.5px/1 var(--mono); color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+mark { background: none; color: var(--red); }
+.no-res { padding: 26px 0; font: 400 13.5px/1.6 var(--mono); color: var(--ink-2); }
+/* My feed sheet */
+dialog.sheet.wide { width: min(560px, calc(100vw - 32px)); }
+.feed-h { margin: 18px 0 4px; font: 700 12.5px/1 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.feed-h:first-child { margin-top: 4px; }
+.feed-p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.olist li .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.seg button { font: 600 11.5px/1 var(--label); letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px 5px; color: var(--ink-2); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button:hover:not([aria-pressed="true"]) { color: var(--red); }
+.olist li .cnt { font: 400 12px/1 var(--mono); color: var(--ink-2); margin-right: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0 10px; border-top: 1px solid var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 4px 5px 9px; border: 1px solid var(--rule); border-radius: 2px; font: 500 12.5px/1 var(--mono); }
+.chip button { padding: 0 5px; color: var(--ink-2); font: 400 15px/1 var(--mono); }
+.chip button:hover { color: var(--red); }
+.chip-in { flex: 1; min-width: 170px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; font: 400 13px/1.2 var(--mono); color: var(--ink); outline: none; }
+.chip-in:focus { border-bottom-color: var(--ink); }
+
 /* One subtle fade-up on first load, staggered. Nothing else moves. */
 @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .enter .fx { animation: up .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
@@ -411,6 +488,18 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
   .hfrow, details.hf .thead { grid-template-columns: 34px minmax(0, 1fr) 70px; }
   .foot { flex-direction: column; }
   .keys { display: none; }
+  .newsbar { flex-direction: column-reverse; }
+  .finder { padding-top: 12px; gap: 14px; }
+  .q { flex: 1; width: auto; min-width: 0; font-size: 16px; }
+  .sech { flex-wrap: wrap; gap: 4px 12px; }
+  .sech h2 { font-size: 20px; }
+  .sech .hint { order: 3; flex-basis: 100%; white-space: normal; font-size: 14.5px; }
+  .divider { flex-direction: column; gap: 6px; margin-top: 48px; }
+  .fold { flex-wrap: wrap; }
+  .fold small { display: block; margin-top: 6px; }
+  .res li > a, .res li > button { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
+  .olist li { flex-wrap: wrap; }
+  .olist li .seg { margin-left: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -443,6 +532,24 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
   </div>
   <div class="sheet-f"><button class="btn quiet" type="button" id="dlg-clear">Start over</button><button class="btn quiet" type="button" id="dlg-default">Default</button>
     <span class="sp"></span><button class="btn" type="button" id="dlg-cancel">Cancel</button><button class="btn on" type="button" id="dlg-save">Save</button></div>
+</div></dialog>
+
+<dialog class="sheet wide" id="feed-dlg" aria-labelledby="feed-title"><div class="sheet-in">
+  <div class="sheet-h"><h3 id="feed-title">My feed</h3></div>
+  <p class="sheet-p">What the front page shows, and in what order. Saved in this browser.</p>
+  <div class="sheet-body">
+    <div class="feed-h">Sections</div>
+    <p class="feed-p">Drag to reorder. Fold keeps a section one click away; Hide leaves it out (search still finds it).</p>
+    <ol class="olist" id="sec-list"></ol>
+    <div class="feed-h">Follow</div>
+    <p class="feed-p">Labs, models, tools or any word. Stories naming them are pinned to the top of their section, with a red mark.</p>
+    <div class="chips" id="follow-chips"></div>
+    <div class="feed-h">Mute</div>
+    <p class="feed-p">Stories naming these are left off the page, e.g. <span class="t">indict</span> or <span class="t">lawsuit</span>.</p>
+    <div class="chips" id="mute-chips"></div>
+  </div>
+  <div class="sheet-f"><button class="btn quiet" type="button" id="feed-default">Default</button>
+    <span class="sp"></span><button class="btn" type="button" id="feed-cancel">Cancel</button><button class="btn on" type="button" id="feed-save">Save</button></div>
 </div></dialog>
 
 <script id="data" type="application/json">{{ data | tojson }}</script>
@@ -517,11 +624,71 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
   try { JSON.parse(localStorage.getItem("readStories") || "[]").forEach(i => readIds.add(String(i))); } catch {}
   const markRead = id => { readIds.add(String(id)); try { localStorage.setItem("readStories", JSON.stringify([...readIds].slice(-500))); } catch {} };
 
-  // ---------- News: the newsletter ----------
+  // ---------- News: the front page, by what you care about ----------
   const newsRoom = $("news-room");
   const openIds = new Set();
-  let field = "all", newsPainted = false;
-  const FIELDS = D.layers.map(l => ({ ...l, n: S.filter(s => s.layer === l.key).length })).filter(l => l.n);
+  let field = "all", newsPainted = false, query = "";
+  const expanded = new Set(), unfolded = new Set();
+
+  // Sections, in the order and state you chose ("My feed"), kept in this browser. The defaults put
+  // models, tools and discoveries first, the wider news below a divider, and side stories folded.
+  const SECTIONS = D.sections || [];
+  const SEC = Object.fromEntries(SECTIONS.map(x => [x.key, x]));
+  const SEC_HINT = {
+    models: "New models, point releases, and where they're rolling out",
+    tools: "Dev tools, products, APIs, agents and features",
+    discoveries: "Research results and breakthroughs",
+    morning: "Chips and industry turmoil, security, policy, big money",
+    side: "Courts, deals, people and stock talk",
+  };
+  const SEC_LIMIT = { models: 8, tools: 10, discoveries: 6, morning: 8, side: 10 };
+  const MODES = [["show", "Show"], ["fold", "Fold"], ["hide", "Hide"]];
+  const DEFAULT_FEED = {
+    order: SECTIONS.map(x => x.key),
+    mode: { models: "show", tools: "show", discoveries: "show", morning: "show", side: "fold" },
+    follow: ["Astra", "Skydive"],
+    mute: ["stocks to buy", "price target"],
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function normFeed(f) {
+    const keys = SECTIONS.map(x => x.key), given = Array.isArray(f?.order) ? f.order : [];
+    const words = a => [...new Set((Array.isArray(a) ? a : []).map(x => String(x).trim()).filter(Boolean))].slice(0, 40);
+    return {
+      order: [...given.filter(k => keys.includes(k)), ...keys.filter(k => !given.includes(k))],
+      mode: Object.fromEntries(keys.map(k => [k, MODES.some(m => m[0] === f?.mode?.[k]) ? f.mode[k] : (DEFAULT_FEED.mode[k] || "show")])),
+      follow: words(f?.follow), mute: words(f?.mute),
+    };
+  }
+  let feed = normFeed(DEFAULT_FEED);
+  try { const raw = localStorage.getItem("myFeed"); if (raw) feed = normFeed(JSON.parse(raw)); } catch {}
+  const saveFeed = () => { try { localStorage.setItem("myFeed", JSON.stringify(feed)); } catch {} };
+
+  // Follows and mutes match whole words, any case: "Astra" finds "GPT-6.3 Astra", "indict" finds "indicts".
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const wordRx = w => new RegExp(`(^|[^\\p{L}\\p{N}])${reEsc(w.toLowerCase())}`, "u");
+  let followRx = [], muteRx = [];
+  const compileFeed = () => {
+    followRx = feed.follow.map(w => [w, wordRx(w)]);
+    muteRx = feed.mute.map(w => wordRx(w));
+  };
+  compileFeed();
+  const TXT = new Map();
+  const textOf = s => {
+    let t = TXT.get(s.id);
+    if (t === undefined) {
+      t = [s.headline, s.kicker, s.why, ...(s.coverage || []).slice(0, 8).map(c => c.title)].join(" \n ").toLowerCase();
+      TXT.set(s.id, t);
+    }
+    return t;
+  };
+  const followOf = s => (followRx.find(([, rx]) => rx.test(textOf(s))) || [])[0];
+  const isMuted = s => muteRx.some(rx => rx.test(textOf(s)));
+  const followsText = t => { t = String(t || "").toLowerCase(); return (followRx.find(([, rx]) => rx.test(t)) || [])[0]; };
+
+  // The page's own order: newest day first (UTC, as the feed has it), the biggest stories first within a day.
+  const RANK = new Map([...S].sort((a, b) => latest(b).slice(0, 10).localeCompare(latest(a).slice(0, 10)) || b.heat - a.heat)
+    .map((s, i) => [s.id, i]));
+  const byOrder = (a, b) => (!!followOf(b) - !!followOf(a)) || RANK.get(a.id) - RANK.get(b.id);
 
   // kind: "lead" (the front's top story), "second" (under it), "row" (the timing sheet below).
   function storyHTML(s, kind = "row", pos = 0, fx = -1) {
@@ -536,13 +703,15 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
         <img loading="lazy" src="${esc(thumbOf(vids[0]))}" alt=""><span class="play">▶ ${vids.length > 1 ? `${vids.length} videos` : "Watch"}</span></button>` : "";
     const hot = ageH(latest(s)) < 6 ? `<span class="hot" role="img" aria-label="Just broke"></span>` : "";
     const rising = s.rising >= 3 ? `<span class="gain" title="Outlets that joined in the last 12 hours">+${s.rising} <span>12h</span></span>` : "";
-    const cls = ["story", kind, thumb && "has-thumb", open && "open", readIds.has(id) && "read", fx >= 0 && "fx"].filter(Boolean).join(" ");
+    const pin = followOf(s);
+    const cls = ["story", kind, thumb && "has-thumb", open && "open", readIds.has(id) && "read", fx >= 0 && "fx", s.raw && "raw", pin && "followed"].filter(Boolean).join(" ");
+    const rawMark = s.raw ? `<span class="badge" title="Not written up yet: this is the outlet's own headline">Headline only</span>` : "";
     return `<article class="${cls}"${fx >= 0 ? ` style="--i:${fx}"` : ""} id="s-${esc(id)}" data-id="${esc(id)}" data-kind="${kind}" data-pos="${pos}" tabindex="-1">
       ${kind === "row" ? `<div class="s-pos">P${pos}</div>` : ""}
       <div class="s-body">
-        <div class="s-meta">${kind !== "row" ? `<span class="t pos">P${pos}</span>` : ""}${isFresh(s) ? `<span class="s-new">New</span>` : ""}${tag(s)}${badge(s)}<span class="t">${clock(latest(s))} ${gap(latest(s))}</span>${since}${kind !== "row" ? `<span class="t">${outlets(s.outlets)}</span>${rising}` : ""}</div>
-        <h3 class="s-h">${hot}<button type="button" data-toggle="${esc(id)}">${esc(titleOf(s))}</button></h3>
-        <p class="s-dek">${esc(s.why)}</p>
+        <div class="s-meta">${kind !== "row" ? `<span class="t pos">P${pos}</span>` : ""}${pin ? `<span class="s-follow">Following · ${esc(pin)}</span>` : ""}${isFresh(s) ? `<span class="s-new">New</span>` : ""}${kind !== "row" && SEC[s.section] ? `<span class="tag">${esc(SEC[s.section].name)}</span>` : s.layer && LAYER[s.layer]?.name !== SEC[s.section]?.name ? tag(s) : ""}${rawMark}${badge(s)}<span class="t">${clock(latest(s))} ${gap(latest(s))}</span>${since}${kind !== "row" ? `<span class="t">${outlets(s.outlets)}</span>${rising}` : ""}</div>
+        <h3 class="s-h"><button type="button" data-toggle="${esc(id)}">${hot}${esc(titleOf(s))}</button></h3>
+        ${s.why ? `<p class="s-dek">${esc(s.why)}</p>` : ""}
         ${latestBox}
         <div class="s-acts">
           <a class="act" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(s.best.publisher)} ↗</a>
@@ -580,53 +749,152 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
     return `<div class="s-more">${watch}${timeline}${sources}${related}<button class="act toggle close-more" type="button" data-toggle="${esc(id)}" aria-expanded="true">Close</button></div>`;
   }
 
-  // Beside the stories: the week's model releases and the fastest outlets, as short timing tables.
+  // Beside the sections: your feed at a glance, the fastest outlets, and what this page is.
   function rail() {
-    const recent = M.labs.flatMap(l => l.releases.map(m => ({ ...m, lab: l.lab })))
-      .filter(m => ageH(m.date) < 24 * 7).sort((a, b) => toDate(b.date) - toDate(a.date)).slice(0, 8);
     const fast = D.sources.fastest || [];
-    return `${recent.length ? `<section class="rail-sec"><div class="rail-h"><h2>Model releases</h2><a href="#models">All models →</a></div>
-        <ol class="tt">${recent.map(m => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}"><span class="d">${shortDay(m.date)}</span><span><b>${esc(m.model)}</b><small>${esc(m.lab)}</small></span></a></li>`).join("")}</ol></section>` : ""}
+    const hidden = feed.order.filter(k => feed.mode[k] === "hide").map(k => SEC[k].name);
+    const list = (a, none) => a.length ? a.map(w => `<b>${esc(w)}</b>`).join(", ") : none;
+    return `<section class="rail-sec rail-note"><div class="rail-h"><h2>My feed</h2><button class="rail-edit" type="button" data-feed="1">Edit</button></div>
+        <p>Following ${list(feed.follow, "nothing yet")}: stories naming them are pinned to the top of their section.</p>
+        <p>Muting ${list(feed.mute, "nothing")}.${hidden.length ? ` Hidden: ${hidden.map(esc).join(", ")}.` : ""}</p>
+        <p>Search finds everything the sources brought in, written up or not. Press <span class="keys"><kbd>/</kbd></span> to search.</p></section>
       ${fast.length ? `<section class="rail-sec"><div class="rail-h"><h2>Fastest outlets</h2><span>First to break</span></div>
         <ol class="tt">${fast.map((n, i) => `<li><div><span class="d">P${i + 1}</span><span><b>${esc(n)}</b></span>${i === 0 ? `<span class="sector" role="img" aria-label="Fastest"></span>` : "<span></span>"}</div></li>`).join("")}</ol></section>` : ""}
       <section class="rail-sec rail-note"><div class="rail-h"><h2>About</h2></div>
-        <p>Reading ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model${D.filtered ? `; ${D.filtered} more stories were skipped as noise` : ""}.</p></section>`;
+        <p>Reading ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model; stories it hasn't written up yet show their outlet's own headline${D.filtered ? `. ${D.filtered} more stories were skipped as noise` : ""}.</p></section>`;
+  }
+
+  // At the top of Models and Tools: what the labs shipped this week, as a strip of cards.
+  const weekOf = (list, at) => {
+    const week = list.filter(x => ageH(at(x)) < 24 * 7);
+    return week.length >= 3 ? week : list.filter(x => ageH(at(x)) < 24 * 14);
+  };
+  function stripCard(x) {
+    const pin = followsText(`${x.name} ${x.lab} ${x.headline}`);
+    return `<a class="card${pin ? " pinned" : ""}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.headline)}">
+      <span class="when">${shortDay(x.at)}${x.open ? `<span class="ow">open</span>` : ""}</span>
+      <span class="name">${esc(x.name)}</span>
+      <span class="src">${esc(x.lab)}${x.outlets > 1 ? ` · ${outlets(x.outlets)}` : ""}</span></a>`;
+  }
+  function stripHTML(k) {
+    let items = [], label = "", more = "";
+    if (k === "models") {
+      items = weekOf(M.labs.flatMap(l => l.releases.filter(m => m.outlets || m.api).map(m => ({ name: m.model, lab: l.lab, at: m.date, url: m.url,
+        headline: m.headline, outlets: m.outlets, open: m.open }))), x => x.at);
+      label = "Released lately"; more = `<a href="#models">All models →</a>`;
+    } else if (k === "tools") {
+      // Named by the lab itself or by more than one outlet, so a stray headline doesn't make a card.
+      items = weekOf((L.labs || []).filter(n => n.own || n.outlets > 1), x => x.at);
+      label = "Launched by the labs"; more = `<a href="#launches">All launches →</a>`;
+    }
+    if (!items.length) return "";
+    items.sort((a, b) => (!!followsText(`${b.name} ${b.headline}`) - !!followsText(`${a.name} ${a.headline}`)) || toDate(b.at) - toDate(a.at));
+    return `<div class="sec-strip"><div class="lbl"><span>${label}</span>${more}</div><div class="strip">${items.slice(0, 14).map(stripCard).join("")}</div></div>`;
+  }
+
+  function sectionHTML(k, list, fx) {
+    const sec = SEC[k], only = field === k;
+    if (feed.mode[k] === "fold" && !unfolded.has(k) && !only) {
+      return `<section class="sec folded" id="sec-${k}"><button class="fold" type="button" data-unfold="${k}" aria-expanded="false">
+        <span><b>${esc(sec.name)}</b><small>${esc(SEC_HINT[k] || "")}</small></span><span class="t">${plural(list.length, "story").replace("storys", "stories")} +</span></button></section>`;
+    }
+    const all = only || expanded.has(k);
+    const shown = all ? list : list.slice(0, SEC_LIMIT[k] || 8);
+    return `<section class="sec" id="sec-${k}">
+      <div class="sech"><h2>${esc(sec.name)}</h2><span class="hint">${esc(SEC_HINT[k] || "")}</span><span class="n">${list.length}</span>${feed.mode[k] === "fold" && !only ? `<button class="refold" type="button" data-refold="${k}">Fold −</button>` : ""}</div>
+      ${field === "new" ? "" : stripHTML(k)}
+      ${shown.length ? shown.map((s, i) => storyHTML(s, "row", i + 1, fx.n < 14 ? fx.n++ : -1)).join("") : `<p class="sec-empty">Nothing here from the last three days.</p>`}
+      ${list.length > shown.length ? `<button class="more-stories" type="button" data-expand="${k}">More in ${esc(sec.name)} <small>${list.length - shown.length} more</small></button>` : ""}
+    </section>`;
+  }
+
+  function chipsHTML(bySec, nNew) {
+    const chip = (key, label, n) => `<button class="fchip${key === "new" ? " new" : ""}" type="button" data-field="${key}" aria-pressed="${field === key}">${label} <small>${n}</small></button>`;
+    const total = feed.order.filter(k => feed.mode[k] !== "hide").reduce((n, k) => n + bySec[k].length, 0);
+    return chip("all", "All", total) + (nNew ? chip("new", "New since your last visit", nNew) : "") +
+      feed.order.filter(k => feed.mode[k] !== "hide" || field === k).map(k => chip(k, esc(SEC[k].name), bySec[k].length)).join("");
   }
 
   function renderNews() {
-    const nNew = S.filter(isFresh).length;
-    if (field === "new" && !nNew) field = "all";
-    const list = S.filter(s => field === "all" || (field === "new" ? isFresh(s) : s.layer === field));
-    // One section per day, newest day first; within a day the biggest stories first (the list
-    // arrives sorted by heat).
-    const days = new Map();
-    for (const s of list) {
-      const k = dayKey(latest(s));
-      if (!days.has(k)) days.set(k, { at: latest(s), list: [] });
-      days.get(k).list.push(s);
+    if (!newsPainted) {
+      newsRoom.innerHTML = `<div class="newsbar"><nav class="filters" id="chips" aria-label="Sections"></nav>
+          <div class="finder"><input class="q" id="q" type="search" placeholder="Search everything" aria-label="Search stories, models, launches, repos and videos" autocomplete="off" spellcheck="false"><button class="feed-btn" type="button" data-feed="1">My feed</button></div></div>
+        <div id="news-body"></div>`;
+      $("q").addEventListener("input", e => { clearTimeout(qT); qT = setTimeout(() => { query = e.target.value.trim(); renderNews(); }, 90); });
+      $("q").addEventListener("keydown", e => { if (e.key === "Escape") { e.target.value = ""; query = ""; renderNews(); e.target.blur(); } });
+      newsPainted = true;
     }
-    const byDay = [...days.values()].sort((a, b) => toDate(b.at) - toDate(a.at));
-    const chip = (key, label, n) => `<button class="fchip${key === "new" ? " new" : ""}" type="button" data-field="${key}" aria-pressed="${field === key}">${label} <small>${n}</small></button>`;
-    // The front page: the newest day's biggest story, with the next three under it.
-    let fx = 3;
-    const front = field === "all" && byDay.length ? byDay[0].list.slice(0, 4) : [];
-    const frontHTML = front.length ? `<section class="day front-day"><div class="dayh"><h2>${esc(dayName(byDay[0].at))}</h2><span>${byDay[0].list.length} ${byDay[0].list.length === 1 ? "story" : "stories"}</span></div>
-      <div class="front">${front.map((s, i) => storyHTML(s, i ? "second" : "lead", i + 1, fx++)).join("")}</div></section>` : "";
-    const rest = byDay.map((d, di) => ({ ...d, skip: di === 0 ? front.length : 0 })).filter(d => d.list.length > d.skip);
-    const main = rest.length || front.length ? rest.map(d => `<section class="day"><div class="dayh"><h2>${d.skip ? "More from " : ""}${esc(dayName(d.at))}</h2><span>${d.list.length - d.skip} ${d.list.length - d.skip === 1 ? "story" : "stories"}</span></div>
-        ${d.list.slice(d.skip).map((s, i) => storyHTML(s, "row", d.skip + i + 1, fx < 12 ? fx++ : -1)).join("")}</section>`).join("")
-      : `<p class="empty-news">No stories here yet.</p>`;
-    newsRoom.innerHTML = `
-      <nav class="filters" aria-label="Sections">
-        ${chip("all", "All", S.length)}
-        ${nNew ? chip("new", "New since your last visit", nNew) : ""}
-        ${FIELDS.map(l => chip(l.key, esc(l.name), l.n)).join("")}
-      </nav>
-      ${frontHTML}
-      <div class="news-cols"><div class="main">${main}</div><aside class="rail" aria-label="At a glance">${rail()}</aside></div>
-      <div class="foot"><p>The AI Brief, an edition of the news every few hours. Stories open in place; related stories jump to each other.</p>
-        <span class="keys"><kbd>j</kbd> <kbd>k</kbd> next and previous story · <kbd>o</kbd> open or close it</span></div>`;
-    newsPainted = true;
+    const live = S.filter(s => !isMuted(s));
+    const nNew = live.filter(isFresh).length;
+    if (field === "new" && !nNew) field = "all";
+    const bySec = Object.fromEntries(SECTIONS.map(x => [x.key, []]));
+    for (const s of live) (bySec[s.section] || bySec.morning).push(s);
+    for (const k in bySec) bySec[k].sort(byOrder);
+    $("chips").innerHTML = chipsHTML(bySec, nNew);
+    if (query) { $("news-body").innerHTML = resultsHTML(); return; }
+
+    const pick = field === "new" ? Object.fromEntries(Object.entries(bySec).map(([k, l]) => [k, l.filter(isFresh)])) : bySec;
+    const order = field === "all" || field === "new" ? feed.order.filter(k => feed.mode[k] !== "hide") : [field];
+    // Priority: the lead and three more, from the top of the priority sections you show.
+    const fx = { n: 3 };
+    let front = [];
+    if (field === "all") {
+      // The biggest stories lead; follows are pinned within their sections instead.
+      front = order.filter(k => SEC[k].priority && feed.mode[k] === "show").flatMap(k => pick[k]).filter(s => !s.raw)
+        .sort((a, b) => RANK.get(a.id) - RANK.get(b.id)).slice(0, 4);
+    }
+    const inFront = new Set(front.map(s => s.id));
+    const frontHTML = front.length ? `<section class="day front-day"><div class="dayh"><h2>Priority</h2><span>The top of ${order.filter(k => SEC[k].priority && feed.mode[k] === "show").map(k => SEC[k].name.toLowerCase()).join(", ")}</span></div>
+      <div class="front">${front.map((s, i) => storyHTML(s, i ? "second" : "lead", i + 1, fx.n++)).join("")}</div></section>` : "";
+    let seenPriority = false, divided = false;
+    const body = order.map(k => {
+      const sec = SEC[k];
+      let pre = "";
+      if (!sec.priority && seenPriority && !divided && field === "all") {
+        pre = `<div class="divider"><b>When you have time</b><span>The wider news, below the things you came for</span></div>`;
+        divided = true;
+      }
+      if (sec.priority) seenPriority = true;
+      return pre + sectionHTML(k, pick[k].filter(s => !inFront.has(s.id)), fx);
+    }).join("");
+    const hidden = feed.order.filter(k => feed.mode[k] === "hide");
+    $("news-body").innerHTML = `${frontHTML}
+      <div class="news-cols"><div class="main">${body || `<p class="empty-news">No stories here yet.</p>`}
+        ${hidden.length && field === "all" ? `<p class="hidden-note">Hidden by your feed: ${hidden.map(k => `${esc(SEC[k].name)} (${bySec[k].length})`).join(", ")}. <button type="button" data-feed="1">Change</button></p>` : ""}</div>
+        <aside class="rail" aria-label="At a glance">${rail()}</aside></div>
+      <div class="foot"><p>The AI Brief, an edition of the news every few hours. Models, tools and discoveries first; the wider news below. Stories open in place; related stories jump to each other.</p>
+        <span class="keys"><kbd>/</kbd> search · <kbd>j</kbd> <kbd>k</kbd> next and previous story · <kbd>o</kbd> open or close it</span></div>`;
+  }
+  let qT = null;
+
+  // ---------- Search: every story, release, launch, repo and video the page knows ----------
+  // Hyphens and spaces count the same, so "Astra 6.3", "GPT 6.3" and "GPT‑6.3 Astra" all find it.
+  const norm = t => String(t || "").toLowerCase().replace(/[‐-―\-_/]+/g, " ").replace(/\s+/g, " ");
+  const IDX = (D.search || []).map(r => ({ type: r[0], title: r[1], meta: r[2], url: r[3], at: r[4], sec: r[5], id: r[7],
+    th: norm(r[1]), hay: norm(`${r[1]} ${r[2]} ${r[6] || ""}`) }));
+  const RTYPES = [["story", "Stories"], ["release", "Model releases"], ["launch", "Launches"], ["repo", "Repos"], ["video", "Videos"]];
+  const hl = (text, toks) => {
+    if (!toks.length) return esc(text);
+    const rx = new RegExp("(" + toks.map(t => reEsc(t).replace(/ /g, "[\\s\\u2010-\\u2015-]")).join("|") + ")", "ig");
+    return String(text).split(rx).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join("");
+  };
+  function resultsHTML() {
+    const toks = norm(query).split(" ").filter(Boolean);
+    const inTitle = r => toks.every(t => r.th.includes(t));
+    const hits = IDX.filter(r => toks.every(t => r.hay.includes(t)))
+      .sort((a, b) => (inTitle(b) - inTitle(a)) || String(b.at || "").localeCompare(String(a.at || "")));
+    const row = r => {
+      const where = [r.meta, r.sec && SEC[r.sec] ? SEC[r.sec].name : ""].filter(Boolean).map(esc).join(" · ");
+      const inner = `<span class="d">${r.at ? shortDay(r.at) : ""}</span><span><b>${hl(r.title, toks)}</b><small>${where}</small></span>`;
+      return r.id != null && byId[String(r.id)]
+        ? `<li><button type="button" data-goto="${esc(r.id)}">${inner}</button></li>`
+        : `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${inner}</a></li>`;
+    };
+    const groups = RTYPES.map(([t, label]) => [label, hits.filter(h => h.type === t)]).filter(([, l]) => l.length);
+    return `<div class="results"><div class="res-h"><h2>${hits.length} ${hits.length === 1 ? "result" : "results"} for <q>${esc(query)}</q></h2><button class="rail-edit" type="button" data-clear="1">Clear ×</button></div>
+      ${groups.length ? groups.map(([label, l]) => `<section class="res-sec"><div class="sub-h"><h4>${label}</h4><span>${l.length}</span></div>
+        <ol class="res">${l.slice(0, 30).map(row).join("")}${l.length > 30 ? `<li class="more-res">and ${l.length - 30} more; add a word to narrow it down</li>` : ""}</ol></section>`).join("")
+        : `<p class="no-res">Nothing matches. Search covers the last three days of stories, every tracked model release, this week's launches, popular repos and videos.</p>`}</div>`;
   }
 
   function paintStory(id) {
@@ -654,8 +922,12 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
     p.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   function openStory(id) {
-    if (!byId[id]) return;
+    const s = byId[id];
+    if (!s) return;
+    if (query) { query = ""; if ($("q")) $("q").value = ""; renderNews(); }
+    // A story in a folded, hidden or cut-short section: show its whole section to open it there.
     if (!$("s-" + id)) { field = "all"; renderNews(); }
+    if (!$("s-" + id)) { field = s.section; renderNews(); }
     const el = toggle(id, true);
     if (!el) return;
     el.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -663,16 +935,22 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
     el.focus({ preventScroll: true });
   }
   newsRoom.addEventListener("click", e => {
-    const t = e.target.closest("[data-field],[data-play],[data-goto],[data-toggle]");
+    const t = e.target.closest("[data-field],[data-play],[data-goto],[data-toggle],[data-expand],[data-unfold],[data-refold],[data-feed],[data-clear]");
     if (!t) return;
-    if (t.dataset.field) { field = t.dataset.field; renderNews(); return; }
-    if (t.dataset.play) { const [id, vid] = t.dataset.play.split("|"); play(id, vid); return; }
-    if (t.dataset.goto) {
-      const h = storyHref(t.dataset.goto);
-      if (location.hash === h) openStory(t.dataset.goto); else location.hash = h;
+    const d = t.dataset;
+    if (d.field) { field = d.field; renderNews(); return; }
+    if (d.feed) { openFeed(); return; }
+    if (d.clear) { query = ""; $("q").value = ""; renderNews(); $("q").focus(); return; }
+    if (d.expand) { const y = window.scrollY; expanded.add(d.expand); renderNews(); window.scrollTo({ top: y }); return; }
+    if (d.unfold) { unfolded.add(d.unfold); renderNews(); $("sec-" + d.unfold)?.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if (d.refold) { unfolded.delete(d.refold); renderNews(); $("sec-" + d.refold)?.scrollIntoView({ block: "start" }); return; }
+    if (d.play) { const [id, vid] = d.play.split("|"); play(id, vid); return; }
+    if (d.goto) {
+      const h = storyHref(d.goto);
+      if (location.hash === h) openStory(d.goto); else location.hash = h;
       return;
     }
-    toggle(t.dataset.toggle);
+    toggle(d.toggle);
   });
 
   // ---------- Pages, kept in the address bar ----------
@@ -711,6 +989,12 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
 
   // j / k move between stories, o opens or closes the one you're on.
   document.addEventListener("keydown", e => {
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName) && !document.querySelector("dialog[open]")) {
+      e.preventDefault();
+      if (curView !== "news") location.hash = "#news";
+      setTimeout(() => $("q")?.focus(), 60);
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey || curView !== "news" || /input|textarea|select/i.test(e.target.tagName)) return;
     const items = [...newsRoom.querySelectorAll(".story")];
     if (!items.length) return;
@@ -911,6 +1195,89 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
     li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
   });
 
+  // ---------- My feed: order, show / fold / hide, follows and mutes ----------
+  const feedDlg = $("feed-dlg");
+  let fdraft = null;
+  const counts = () => {
+    const n = Object.fromEntries(SECTIONS.map(x => [x.key, 0]));
+    S.forEach(s => { if (s.section in n) n[s.section]++; });
+    return n;
+  };
+  function paintFeed() {
+    const n = counts();
+    $("sec-list").innerHTML = fdraft.order.map((k, i) => `<li data-key="${k}"><span class="grip" aria-hidden="true">⠿</span><span class="pos">${i + 1}</span>
+      <span class="nm">${esc(SEC[k].name)}</span><span class="cnt">${n[k]}</span>
+      <span class="seg" role="group" aria-label="${esc(SEC[k].name)}">${MODES.map(([m, label]) => `<button type="button" data-mode="${k}|${m}" aria-pressed="${fdraft.mode[k] === m}">${label}</button>`).join("")}</span></li>`).join("");
+    for (const kind of ["follow", "mute"]) {
+      $(kind + "-chips").innerHTML = fdraft[kind].map(w => `<span class="chip">${esc(w)}<button type="button" data-drop="${kind}|${esc(w)}" aria-label="Remove ${esc(w)}">×</button></span>`).join("") +
+        `<input class="chip-in" data-add="${kind}" type="text" placeholder="${kind === "follow" ? "Add a lab, model or word, then Enter" : "Add a word to mute, then Enter"}" autocomplete="off" spellcheck="false">`;
+    }
+  }
+  function openFeed() {
+    fdraft = clone(feed);
+    paintFeed();
+    feedDlg.showModal();
+    $("feed-save").focus();
+  }
+  function addWord(input) {
+    const w = input.value.trim().replace(/,$/, "");
+    if (!w) return false;
+    const list = fdraft[input.dataset.add];
+    if (!list.some(x => x.toLowerCase() === w.toLowerCase())) list.push(w);
+    paintFeed();
+    feedDlg.querySelector(`[data-add="${input.dataset.add}"]`)?.focus();
+    return true;
+  }
+  function closeFeed(save) {
+    if (save) {
+      feedDlg.querySelectorAll(".chip-in").forEach(i => { if (i.value.trim()) { const w = i.value.trim(); const l = fdraft[i.dataset.add]; if (!l.includes(w)) l.push(w); } });
+      feed = normFeed(fdraft);
+      saveFeed();
+      compileFeed();
+      if (field !== "all" && field !== "new" && feed.mode[field] === "hide") field = "all";
+      renderNews();
+    }
+    feedDlg.close();
+  }
+  feedDlg.addEventListener("click", e => {
+    if (e.target === feedDlg) return closeFeed(false);
+    const mode = e.target.closest("[data-mode]"), drop = e.target.closest("[data-drop]");
+    if (mode) { const [k, m] = mode.dataset.mode.split("|"); fdraft.mode[k] = m; paintFeed(); }
+    else if (drop) { const [kind, w] = drop.dataset.drop.split(/\|(.*)/s); fdraft[kind] = fdraft[kind].filter(x => x !== w); paintFeed(); }
+    else if (e.target.closest("#feed-default")) { fdraft = clone(normFeed(DEFAULT_FEED)); paintFeed(); }
+    else if (e.target.closest("#feed-save")) closeFeed(true);
+    else if (e.target.closest("#feed-cancel")) closeFeed(false);
+  });
+  feedDlg.addEventListener("keydown", e => {
+    const input = e.target.closest?.(".chip-in");
+    if (input && (e.key === "Enter" || e.key === ",")) { if (addWord(input) || e.key === "Enter") e.preventDefault(); }
+    else if (input && e.key === "Backspace" && !input.value) { fdraft[input.dataset.add].pop(); paintFeed(); feedDlg.querySelector(`[data-add="${input.dataset.add}"]`)?.focus(); }
+  });
+  // Drag a section anywhere with a mouse; on touch, by its handle so the list still scrolls.
+  $("sec-list").addEventListener("pointerdown", e => {
+    const li = e.target.closest("li[data-key]");
+    if (!li || e.target.closest(".seg") || (e.pointerType !== "mouse" && !e.target.closest(".grip"))) return;
+    e.preventDefault();
+    li.classList.add("dragging");
+    li.setPointerCapture(e.pointerId);
+    const move = ev => {
+      for (const other of $("sec-list").querySelectorAll("li[data-key]:not(.dragging)")) {
+        const r = other.getBoundingClientRect();
+        if (ev.clientY > r.top && ev.clientY < r.bottom) {
+          if (ev.clientY < r.top + r.height / 2) other.before(li); else other.after(li);
+          break;
+        }
+      }
+    };
+    const up = () => {
+      li.classList.remove("dragging");
+      li.removeEventListener("pointermove", move); li.removeEventListener("pointerup", up); li.removeEventListener("pointercancel", up);
+      fdraft.order = [...$("sec-list").querySelectorAll("li[data-key]")].map(x => x.dataset.key);
+      paintFeed();
+    };
+    li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
+  });
+
   // ---------- Videos: explainers matched to the news, then what AI creators are posting ----------
   const VD = D.videos || { list: [], channels: 0 };
   const VID = Object.fromEntries(VD.list.map(v => [v.id, v]));
@@ -979,13 +1346,14 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
   }
 
   // ---------- Launches: new tech products from any company ----------
-  const L = D.launches || { news: [], producthunt: [], showhn: [], days: 7, sites: [] };
+  const L = D.launches || { labs: [], news: [], producthunt: [], showhn: [], days: 7, sites: [] };
   const LTABS = [
+    { key: "labs", label: "From the labs", sub: "Tools, apps, agents and features the AI labs launched, from their own posts and launch coverage. Newest first." },
     { key: "news", label: "In the news", sub: `Launch headlines from ${L.sites.map(esc).join(", ")}, newest first. Coverage of the same launch is merged.` },
     { key: "producthunt", label: "Product Hunt", sub: "Products featured on Product Hunt, newest first." },
     { key: "showhn", label: "Show HN", sub: `Things people built and showed on Hacker News in the last ${L.days} days, most points first.` },
   ];
-  let launchTab = "news";
+  let launchTab = "labs";
   try { const t = localStorage.getItem("launchTab"); if (LTABS.some(x => x.key === t)) launchTab = t; } catch {}
   function renderLaunches() {
     const tab = LTABS.find(t => t.key === launchTab);
@@ -1000,13 +1368,17 @@ a.repo:hover .rn b, .repo a.rn:hover b { color: var(--red); }
           ${m.tagline ? `<p>${esc(m.tagline)}</p>` : ""}
           <span class="meta">${launchTab === "showhn" ? `<span>${esc(m.domain)}</span>` : ""}${m.discussion ? `<a href="${esc(m.discussion)}" target="_blank" rel="noopener">${m.comments ?? 0} comments</a>` : ""}<span>${gap(m.at)}</span></span></span>
         ${m.points != null ? `<span class="stars">${num(m.points)}<small>points</small></span>` : "<span></span>"}</div>`;
+    const labRow = n => `<div class="repo"><span class="rk">${clock(n.at)}</span>
+        <span><a class="rn" href="${esc(n.url)}" target="_blank" rel="noopener"><span class="who">${esc(n.lab)} · </span><b>${esc(n.name)}</b></a>
+          ${n.headline && n.headline !== n.name ? `<p>${esc(n.headline)}</p>` : ""}</span>
+        <span class="src"><b>${esc(n.publisher)}</b>${gap(n.at)}${n.outlets > 1 ? ` · ${outlets(n.outlets)}` : ""}</span></div>`;
     let body = "";
-    if (launchTab === "news") {
+    if (launchTab === "news" || launchTab === "labs") {
       let last = "";
       for (const n of list) {
         const k = dayKey(n.at);
         if (k !== last) { body += `<div class="day-h">${esc(dayName(n.at))}</div>`; last = k; }
-        body += newsRow(n);
+        body += launchTab === "labs" ? labRow(n) : newsRow(n);
       }
     } else body = list.length ? `<div class="thead"><span>Pos</span><span>Product</span><span class="r">${launchTab === "showhn" ? "Points" : ""}</span></div>` + list.map(makerRow).join("") : "";
     $("launches-room").innerHTML = `

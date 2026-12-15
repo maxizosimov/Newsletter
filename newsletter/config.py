@@ -221,15 +221,15 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 # its brands, its leaders), its own sites (preferred as the link), and its model families. A family is a name pattern; the version and an optional variant follow it.
 # (family regex, open weights, display prefix)
 LABS = [
-    {"name": "OpenAI", "who": ["OpenAI", "ChatGPT", "Altman"], "search": "OpenAI", "sites": ["openai.com"],
+    {"name": "OpenAI", "who": ["OpenAI", "ChatGPT", "Altman", "Codex"], "search": "OpenAI", "sites": ["openai.com"],
      "families": [(r"GPT-oss", True, ""), (r"GPT", False, ""), (r"Sora", False, "")]},
-    {"name": "Anthropic", "who": ["Anthropic", "Claude", "Amodei"], "search": "Anthropic OR Claude", "sites": ["anthropic.com", "claude.com"],
+    {"name": "Anthropic", "who": ["Anthropic", "Claude", "Claude Code", "Amodei"], "search": "Anthropic OR Claude", "sites": ["anthropic.com", "claude.com"],
      "families": [(r"(?:Claude\s+)?(?:Fable|Mythos|Opus|Sonnet|Haiku)", False, "Claude "), (r"Claude", False, "")]},
     {"name": "Google", "who": ["Google", "DeepMind", "Gemini", "Pichai", "Hassabis"], "search": "Gemini OR DeepMind OR Gemma", "sites": ["blog.google", "deepmind.google", "googleblog.com"],
      "families": [(r"Gemma", True, ""), (r"Gemini", False, ""), (r"Veo", False, ""), (r"Imagen", False, ""), (r"Genie", False, "")]},
     {"name": "xAI", "who": ["xAI", "Grok", "Musk", "SpaceX"], "search": "xAI OR Grok", "sites": ["x.ai"], "families": [(r"Grok\s+Voice", False, ""), (r"Grok", False, "")]},
     {"name": "Meta", "who": ["Meta", "Zuckerberg", "Llama"], "search": "Meta Llama OR \"Meta AI\"", "sites": ["ai.meta.com", "about.fb.com"],
-     "families": [(r"Llama", True, "")]},
+     "families": [(r"Muse\s+(?:Ember|Wonder|Spark)", False, ""), (r"Llama", True, "")]},
     {"name": "Mistral", "who": ["Mistral"], "search": "\"Mistral AI\" OR Mistral", "sites": ["mistral.ai"],
      "families": [(r"Mistral\s+(?:Large|Medium)", False, ""), (r"Mistral(?:\s+Small)?", True, ""),
                   (r"Magistral", True, ""), (r"Devstral", True, ""), (r"Codestral", False, "")]},
@@ -250,7 +250,8 @@ LABS = [
 MODEL_VARIANTS = ["Pro", "Flash-Lite", "Flash", "Mini", "Nano", "Ultra", "Max", "Lite", "Turbo", "Air",
                   "Thinking", "Instant", "Plus", "Codex", "Coder", "Omni", "Vision", "Fast", "Heavy",
                   "Preview", "Exp", "Super", "Maverick", "Scout", "Behemoth", "Neon", "Carbon", "Astra",
-                  "Sol", "Cyber", "Large", "Medium", "Small", "Reasoner", "Agent"]
+                  "Sol", "Luna", "Terra", "Nova", "Cyber", "Hydrogen", "Argon", "Bolt", "Large", "Medium",
+                  "Small", "Reasoner", "Agent"]
 # Where a lab or Hugging Face org is based, for the open-weights pane.
 COUNTRY = {
     "OpenAI": "US", "Anthropic": "US", "Google": "US", "xAI": "US", "Meta": "US", "Mistral": "FR",

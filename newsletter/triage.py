@@ -7,9 +7,9 @@ slower writing model.
 """
 
 import sqlite3
-from datetime import timedelta
+from datetime import datetime, timedelta
 
-from . import config
+from . import config, interests
 from .decide import ask
 from .enrich import format_reports
 from .ingest import now_utc
@@ -64,24 +64,49 @@ def passes(interest: float, scope: str, outlets: int) -> bool:
     return interest >= config.INTEREST_THRESHOLD or outlets >= config.COVERAGE_OVERRIDE
 
 
-def run(conn: sqlite3.Connection) -> None:
-    news_cutoff = (now_utc() - timedelta(hours=config.WINDOW_HOURS)).isoformat()
-    lab_cutoff = (now_utc() - timedelta(days=config.MODELS_WINDOW_DAYS)).isoformat()
-    # New stories, or ones that grew by half since they were triaged; fresh news first.
-    stories = conn.execute(
-        """SELECT s.id, s.n_items FROM stories s
+def queue(conn: sqlite3.Connection, now: datetime | None = None) -> list[sqlite3.Row]:
+    """Stories waiting for triage, most wanted first. The model can't read everything in one run, so
+    the order decides what gets read: stories still on the page first; within those, labs' own posts
+    and model or tool launches jump ahead; then the newest (in six-hour steps), then the most covered."""
+    now = now or now_utc()
+    news_cutoff = (now - timedelta(hours=config.WINDOW_HOURS)).isoformat()
+    lab_cutoff = (now - timedelta(days=config.MODELS_WINDOW_DAYS)).isoformat()
+    # New stories, or ones that grew by half since they were triaged.
+    rows = conn.execute(
+        """SELECT s.id, s.n_items, s.last_seen,
+                  (SELECT GROUP_CONCAT(title, char(10)) FROM (SELECT title FROM items WHERE story_id = s.id
+                   ORDER BY published LIMIT 6)) AS titles,
+                  (SELECT GROUP_CONCAT(DISTINCT domain) FROM items WHERE story_id = s.id) AS domains
+           FROM stories s
            WHERE (s.triaged_n = 0 OR s.n_items >= s.triaged_n * 1.5 + 1)
              AND (s.last_seen >= ? OR (s.last_seen >= ? AND EXISTS (
                   SELECT 1 FROM items li JOIN sources so ON so.id = li.source_id
-                  WHERE li.story_id = s.id AND so.kind = 'primary')))
-           ORDER BY s.last_seen >= ? DESC, s.n_items DESC LIMIT ?""",
-        (news_cutoff, lab_cutoff, news_cutoff, config.TRIAGE_LIMIT),
+                  WHERE li.story_id = s.id AND so.kind = 'primary')))""",
+        (news_cutoff, lab_cutoff),
     ).fetchall()
-    kept = 0
+
+    def key(r):
+        titles = (r["titles"] or "").split("\n")
+        domains = (r["domains"] or "").split(",")
+        age_h = max(0.0, (now - datetime.fromisoformat(r["last_seen"])).total_seconds() / 3600)
+        return (r["last_seen"] >= news_cutoff, interests.boost(titles, domains), -int(age_h // 6), len(domains))
+    return sorted(rows, key=key, reverse=True)[: config.TRIAGE_LIMIT]
+
+
+def run(conn: sqlite3.Connection) -> None:
+    stories = queue(conn)
+    kept = noise = 0
     for i, s in enumerate(stories, 1):
         if config.out_of_time(0.45):
             print(f"  time's up: {len(stories) - i + 1} stories wait for the next run")
             break
+        titles = (s["titles"] or "").split("\n")
+        # Shopping deals are noise whatever a model would say; no need to spend its time on them.
+        if titles and all(interests.is_noise(t) for t in titles):
+            conn.execute("UPDATE stories SET interest = 1, importance = 1, scope = 'offtopic', kind = 'money', "
+                         "triaged_n = ? WHERE id = ?", (s["n_items"], s["id"]))
+            noise += 1
+            continue
         items = conn.execute("SELECT * FROM items WHERE story_id = ? ORDER BY length(snippet) DESC",
                              (s["id"],)).fetchall()
         try:
@@ -91,6 +116,13 @@ def run(conn: sqlite3.Connection) -> None:
             continue
         interest = interest_of(a)
         scope = top(a["scope"])
+        # A lab's own launch post reads like a press release to the model. When the rules are sure it's
+        # a model or tool launch, or a paper, the noise filters don't get to sink it.
+        section, sure = interests.classify(titles[0], others=tuple(titles[1:]),
+                                           domains=tuple((s["domains"] or "").split(",")),
+                                           kind=top(a["kind"]), layer=top(a["layer"]))
+        if sure and section in interests.PRIORITY and scope != "offtopic":
+            interest = max(interest, config.INTEREST_THRESHOLD)
         if passes(interest, scope, len({it["domain"] for it in items})):
             kept += 1
         conn.execute(
@@ -104,4 +136,4 @@ def run(conn: sqlite3.Connection) -> None:
         if i % 50 == 0:
             print(f"  triaged {i}/{len(stories)}", flush=True)
     conn.commit()
-    print(f"triage: {len(stories)} stories read, {kept} worth writing up")
+    print(f"triage: {len(stories)} stories read, {kept} worth writing up, {noise} set aside as deals")

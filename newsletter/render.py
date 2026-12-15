@@ -7,6 +7,7 @@ from datetime import datetime
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from . import config, views
+from .interests import PRIORITY
 
 # Where the page is published; the small feed links each story back into it.
 PAGE_URL = "https://maxizosimov.github.io/Newsletter/"
@@ -26,7 +27,7 @@ def run(conn: sqlite3.Connection) -> None:
 
 
 def feed(data: dict) -> dict:
-    """The top stories on the front page, in the order shown, for other sites to show."""
+    """The top stories of the Priority sections (Models, Tools, Discoveries), for other sites to show."""
     generated = data.get("generated") or ""
     try:
         edition = f"{datetime.fromisoformat(generated):%A %-d %B %Y}"
@@ -34,7 +35,7 @@ def feed(data: dict) -> dict:
         edition = ""
     stories = []
     try:
-        for s in front_page(data.get("storylines") or [])[:FEED_STORIES]:
+        for s in priority(data.get("storylines") or [])[:FEED_STORIES]:
             when = latest(s)
             stories.append({
                 "headline": s.get("headline") or s.get("kicker") or "",
@@ -51,6 +52,14 @@ def feed(data: dict) -> dict:
 
 def latest(s: dict) -> str:
     return s.get("latest_at") or s.get("broke_at") or s.get("first_seen") or ""
+
+
+def priority(storylines: list[dict]) -> list[dict]:
+    """The top of the page with the default settings: stories from the Models, Tools and Discoveries
+    sections, in the page's own order."""
+    top = [s for s in front_page(storylines) if s.get("section") in PRIORITY]
+    # Written-up stories first; headline-only ones fill in when there aren't enough yet.
+    return [s for s in top if not s.get("raw")] + [s for s in top if s.get("raw")]
 
 
 def front_page(storylines: list[dict]) -> list[dict]:

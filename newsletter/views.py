@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from . import config
+from . import config, interests
 from .db import from_blob
 from .ingest import now_utc
 from .triage import passes
@@ -83,6 +83,7 @@ def build(conn: sqlite3.Connection) -> dict:
     def link(i):
         return {"publisher": i["publisher"], "title": i["title"], "url": i["url"], "time": i["published"][:16]}
 
+    source_kind = {r["id"]: r["kind"] for r in conn.execute("SELECT id, kind FROM sources")}
     groups = defaultdict(list)
     for s in stories:
         items = items_by_story[s["id"]]
@@ -151,6 +152,12 @@ def build(conn: sqlite3.Connection) -> dict:
         vecs = [from_blob(m["row"]["centroid"]) for m in members if m["row"]["centroid"]]
         vec = np.mean(vecs, axis=0) if vecs else None
         text = " ".join(m["row"]["summary"] or "" for m in members)
+        headline = (u["headline"] if written else lead["headline"]) or ""
+        section, _ = interests.classify(
+            headline or lead["kicker"] or items[0]["title"],
+            others=tuple(dict.fromkeys(i["title"] for i in items))[:8], domains=tuple(domains),
+            kind=lead["kind"], layer=lead["layer"],
+            papers=any(source_kind.get(i["source_id"]) == "papers" for i in items))
         result.append({
             "_vec": vec / (np.linalg.norm(vec) or 1) if vec is not None else None,
             "_domains": domains,
@@ -158,7 +165,9 @@ def build(conn: sqlite3.Connection) -> dict:
             "_title_words": set(NAME_RE.findall(" ".join(m["row"]["kicker"] or "" for m in members))),
             "id": uid,
             "kicker": (u["kicker"] if written else lead["kicker"]) or lead["headline"],
-            "headline": (u["headline"] if written else lead["headline"]) or "",
+            "headline": headline,
+            "section": section,
+            "_story_ids": {m["row"]["id"] for m in members},
             "why": (u["why"] if written else lead["summary"]) or "",
             "layer": max(layer_votes, key=layer_votes.get),
             "lenses": sorted({m["row"]["lens"] for m in members if m["row"]["lens"]}),
@@ -199,8 +208,18 @@ def build(conn: sqlite3.Connection) -> dict:
     result.sort(key=lambda r: r["heat"], reverse=True)
     videos = build_videos(conn, result, now)  # before link_doors, which re-centres the vectors
     link_doors(result)
+    shown = {sid: r["id"] for r in result for sid in r.pop("_story_ids")}
+    unwritten, story_index = build_unwritten(conn, now, cutoff, shown, outlets, on_probation, source_kind)
+    # Search finds a written storyline by its own words and by its coverage's headlines.
+    story_index = [["story", r["headline"] or r["kicker"], f"{r['best']['publisher']} · {outlets_word(r['outlets'])}",
+                    r["best"]["url"], r["latest_at"], r["section"],
+                    " ".join([r["kicker"] or "", (r["why"] or "")[:200]] + [c["title"][:110] for c in r["coverage"][:4]]),
+                    r["id"]] for r in result] + story_index
+    result += unwritten
 
     models = build_models(conn, outlets)
+    launches = build_launches(conn, now)
+    repos = build_repos(conn, now)
     triaged = conn.execute("SELECT COUNT(*) FROM stories WHERE last_seen >= ? AND triaged_n > 0",
                            (cutoff.isoformat(),)).fetchone()[0]
     week = (now - timedelta(days=7)).isoformat()
@@ -210,12 +229,14 @@ def build(conn: sqlite3.Connection) -> dict:
         "window_hours": config.WINDOW_HOURS,
         "bucket_hours": BUCKET_HOURS,
         "layers": [{"key": k, "name": v, "hint": config.LAYER_HINTS[k]} for k, v in config.LAYERS.items()],
+        "sections": [{"key": k, "name": v, "priority": k in interests.PRIORITY} for k, v in interests.SECTIONS.items()],
         "storylines": result,
         "filtered": max(0, triaged - sum(len(groups[g]) for g in groups)),
         "models": models,
-        "repos": build_repos(conn, now),
+        "repos": repos,
         "videos": videos,
-        "launches": build_launches(conn, now),
+        "launches": launches,
+        "search": story_index + search_index(models, launches, repos, videos),
         "sources": {
             "active": conn.execute("SELECT COUNT(*) FROM sources WHERE status = 'active'").fetchone()[0],
             "probation": [r[0] for r in conn.execute(
@@ -230,6 +251,118 @@ def build(conn: sqlite3.Connection) -> dict:
             "outlets": len({c["publisher"] for s in result for c in s["coverage"]}),
         },
     }
+
+
+# Stories no model has written up yet are still shown, with their own headline, when a rule is sure
+# what they are (a model or tool launch, a lab's own post, a paper) or enough outlets cover them.
+UNWRITTEN_MIN_OUTLETS = 3
+UNWRITTEN_LIMIT = 150
+
+
+def build_unwritten(conn: sqlite3.Connection, now: datetime, cutoff: datetime, shown: dict, outlets: dict,
+                    on_probation: set, source_kind: dict) -> tuple[list[dict], list[list]]:
+    """Every story in the window that isn't shown written up: a few as headline-only storylines, and
+    all of them in the search index, so nothing the sources brought in is out of reach."""
+    rows = {r["id"]: r for r in conn.execute(
+        "SELECT * FROM stories WHERE last_seen >= ? AND (scope IS NULL OR scope != 'offtopic')", (cutoff.isoformat(),))}
+    items_by_story = defaultdict(list)
+    for i in conn.execute("SELECT i.* FROM items i JOIN stories s ON s.id = i.story_id WHERE s.last_seen >= ? "
+                          "ORDER BY i.published", (cutoff.isoformat(),)):
+        items_by_story[i["story_id"]].append(i)
+
+    def deep(i):
+        o = outlets.get(i["domain"])
+        return o["deep"] if o else config.OUTLET_PRIOR.get(i["domain"], config.DEFAULT_OUTLET_PRIOR)
+
+    def link(i):
+        return {"publisher": i["publisher"], "title": i["title"], "url": i["url"], "time": i["published"][:16]}
+
+    picked, index = [], []
+    for sid, s in rows.items():
+        items = items_by_story.get(sid)
+        # A written storyline is in the index already; probation-only stories wait for another source.
+        if sid in shown or not items or all(i["source_id"] in on_probation for i in items):
+            continue
+        titles = list(dict.fromkeys(i["title"] for i in items))
+        if all(interests.is_noise(t) for t in titles):
+            continue
+        best = max(items, key=lambda i: (deep(i), -datetime.fromisoformat(i["published"]).timestamp()))
+        domains = {i["domain"] for i in items}
+        title = s["headline"] or best["title"]
+        section, sure = interests.classify(
+            title, others=tuple(titles[:8]), domains=tuple(domains), kind=s["kind"], layer=s["layer"],
+            papers=any(source_kind.get(i["source_id"]) == "papers" for i in items))
+        alt = [t for t in titles if t != title][:2]
+        # A story the model read and found dull stays out of the sections (unless the rules know it's
+        # a launch), but not out of search.
+        dull = s["triaged_n"] and not passes(s["interest"] or 0, s["scope"], len(domains))
+        index.append(["story", title, f"{best['publisher']}" + (f" · {len(domains)} outlets" if len(domains) > 1 else ""),
+                      best["url"], items[-1]["published"][:16], section, " ".join(t[:110] for t in alt)])
+        # A launch the rules are sure of is shown even if the model took it for a press release.
+        if (section in interests.PRIORITY and sure) or (not dull and len(domains) >= UNWRITTEN_MIN_OUTLETS):
+            picked.append((s, items, domains, best, title, section, index[-1]))
+    # The surest and most covered first, then the newest.
+    picked.sort(key=lambda p: (p[5] in interests.PRIORITY, len(p[2]), p[1][-1]["published"]), reverse=True)
+    out = []
+    for s, items, domains, best, title, section, entry in picked[:UNWRITTEN_LIMIT]:
+        first = items[len(items) // 10]
+        last_seen = datetime.fromisoformat(items[-1]["published"])
+        age_h = max(0.0, (now - last_seen).total_seconds() / 3600)
+        n_buckets = config.WINDOW_HOURS // BUCKET_HOURS
+        buckets = [0] * n_buckets
+        seen = set()
+        for i in items:
+            if i["domain"] in seen:
+                continue
+            seen.add(i["domain"])
+            h = (now - datetime.fromisoformat(i["published"])).total_seconds() / 3600
+            buckets[max(0, n_buckets - 1 - int(max(h, 0) // BUCKET_HOURS))] += 1
+        rising = sum(buckets[-2:])
+        at = first["published"][:16]
+        sid = f"u{s['id']}"
+        entry.append(sid)  # search results open it in place
+        snippet = next((i["snippet"] for i in sorted(items, key=lambda i: -len(i["snippet"] or "")) if i["snippet"]), "")
+        out.append({
+            "id": sid, "raw": True, "section": section,
+            "kicker": title, "headline": title, "why": short(snippet or "", 240),
+            "layer": s["layer"] or "", "lenses": [s["lens"]] if s["lens"] else [], "kinds": [s["kind"]] if s["kind"] else [],
+            "scope": s["scope"] or "core", "status": s["status"] or "confirmed", "size": 1,
+            "outlets": len(domains), "rising": rising, "momentum": buckets,
+            "first_seen": at, "broke_at": at, "latest_at": items[-1]["published"][:16], "last_seen": iso(last_seen),
+            "developments": [{"kicker": title, "why": "", "at": at, "outlets": len(domains), "best": link(best)}],
+            "broke": link(first), "best": link(best), "angles": [],
+            "coverage": [link(i) for i in reversed(items)][:80], "doors": [], "videos": [],
+            "heat": round((1 + 0.5 * math.log2(1 + len(domains)) + 0.3 * min(rising, 10)) * (0.5 + 0.5 * math.exp(-age_h / 36)), 3),
+        })
+    return out, index
+
+
+def search_index(models: dict, launches: dict, repos: dict, videos: dict) -> list[list]:
+    """Everything else the page has, in the same compact rows as stories:
+    [type, title, meta, url, date, section, extra text]."""
+    out = []
+    for lab in models["labs"]:
+        for m in lab["releases"]:
+            out.append(["release", m["model"], lab["lab"] + (" · open weights" if m["open"] else ""), m["url"],
+                        m["date"][:16], "models", m.get("headline") or ""])
+    for n in launches.get("labs", []):
+        meta = n["lab"] if n["publisher"].lower() == n["lab"].lower() else f"{n['lab']} · {n['publisher']}"
+        out.append(["launch", n["name"], meta, n["url"], n["at"], "tools", n["headline"]])
+    for n in launches["news"]:
+        out.append(["launch", n["headline"], n["publisher"], n["url"], n["at"], "tools", n["tagline"][:160]])
+    for kind in ("producthunt", "showhn"):
+        for m in launches[kind]:
+            out.append(["launch", m["name"], "Product Hunt" if kind == "producthunt" else "Show HN", m["url"], m["at"],
+                        "tools", m["tagline"][:160]])
+    seen = set()
+    for r in repos["new"] + repos["rising"] + repos["top"]:
+        if r["name"] not in seen:
+            seen.add(r["name"])
+            out.append(["repo", r["name"], f"{r['stars']:,} stars" + (f" · {r['language']}" if r["language"] else ""),
+                        f"https://github.com/{r['name']}", r["created"], "tools", r["description"][:160]])
+    for v in videos["list"]:
+        out.append(["video", v["title"], v["channel"], f"https://www.youtube.com/watch?v={v['id']}", v["published"][:16], "", ""])
+    return out
 
 
 def merge_sagas(storylines: list[dict]) -> list[dict]:
@@ -280,6 +413,7 @@ def join_storylines(group: list[dict]) -> dict:
         "_domains": domains,
         "_names": set().union(*(s["_names"] for s in group)),
         "_title_words": set().union(*(s["_title_words"] for s in group)),
+        "_story_ids": set().union(*(s["_story_ids"] for s in group)),
         "_interest": max(s["_interest"] for s in group),
         "_fresh": max(s["_fresh"] for s in group),
         "lenses": sorted({l for s in group for l in s["lenses"]}),
@@ -430,7 +564,8 @@ def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
     labs = {lab["name"]: lab for lab in config.LABS}
     by_model = defaultdict(list)
     for r in conn.execute("SELECT * FROM launches ORDER BY published"):
-        by_model[(r["provider"], r["model_key"])].append(r)
+        # Keys saved before "V4.1" and "4.1" were one model are folded together here.
+        by_model[(r["provider"], re.sub(r"\bv(?=\d)", "", r["model_key"]))].append(r)
 
     def rank(r):
         # The lab's own post first, then the most trusted outlet, then whoever was earliest.
@@ -475,6 +610,10 @@ def build_models(conn: sqlite3.Connection, outlets: dict) -> dict:
         "created": (t["created"] or "")[:16], "country": config.COUNTRY.get(t["org"].lower(), ""),
     } for t in conn.execute("SELECT * FROM hf_trending ORDER BY rank")]
     return {"labs": result, "trending": trending, "search_days": config.LAUNCH_SEARCH_DAYS}
+
+
+def outlets_word(n: int) -> str:
+    return f"{n} outlet{'' if n == 1 else 's'}"
 
 
 def short(text: str, n: int) -> str:
@@ -554,8 +693,36 @@ def build_launches(conn: sqlite3.Connection, now: datetime) -> dict:
                 "domain": r["domain"], "discussion": r["discussion"], "points": r["points"], "comments": r["comments"]}
     hunt = sorted((maker(r) for r in rows if r["kind"] == "producthunt"), key=lambda m: m["at"], reverse=True)
     show = sorted((maker(r) for r in rows if r["kind"] == "showhn"), key=lambda m: m["points"] or 0, reverse=True)
+    # Labs' named launches (tools, apps, agents, features): one entry per product, its coverage merged.
+    # "Skydive", "ChatGPT Skydive" and "Skydive Mac" are one launch: grouped by the first word that
+    # isn't the lab's brand.
+    brands = {w.lower() for lab in config.LABS for w in lab["who"] + [lab["name"]]} | {"ai", "the", "new"}
+
+    def launch_key(r):
+        words = [w.lower().strip(".,:'’") for w in r["name"].split()]
+        return (r["company"], next((w for w in words if w not in brands), words[0] if words else ""))
+    by_name = defaultdict(list)
+    for r in rows:
+        if r["kind"] == "lab":
+            by_name[launch_key(r)].append(r)
+    labs = []
+    for (lab, _), rs in by_name.items():
+        site = next((r for r in rs if any(r["domain"] == d or (r["domain"] or "").endswith("." + d)
+                                          for l in config.LABS if l["name"] == lab for d in l["sites"])), None)
+        lead = site or max(rs, key=lambda r: (trust(r), -datetime.fromisoformat(r["published"]).timestamp()))
+        names = defaultdict(int)
+        for r in rs:
+            names[r["name"]] += 1
+        labs.append({
+            # The most common spelling, the shorter one on a tie ("Skydive" over "ChatGPT Skydive").
+            "name": max(names, key=lambda n: (names[n], -len(n))), "lab": lab, "headline": lead["tagline"] or lead["name"],
+            "url": lead["url"], "publisher": lead["publisher"], "at": min(r["published"] for r in rs)[:16],
+            "outlets": len({r["domain"] or r["publisher"] for r in rs}), "own": site is not None,
+        })
+    labs.sort(key=lambda n: (n["at"][:10], n["outlets"]), reverse=True)
     fetched = conn.execute("SELECT MAX(fetched) FROM products").fetchone()[0]
     return {
+        "labs": labs[: config.LAUNCHES_LIMIT],
         "news": news[: config.LAUNCHES_LIMIT], "producthunt": hunt[: config.LAUNCHES_LIMIT],
         "showhn": show[: config.LAUNCHES_LIMIT], "days": config.LAUNCHES_DAYS, "fetched": fetched,
         "sites": [name for name, _, kind in config.PRODUCT_FEEDS if kind == "news"],

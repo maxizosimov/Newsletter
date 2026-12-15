@@ -60,14 +60,11 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-${{ env.DECIDER_REPO }}-${{ env.DECIDER_FILE }}
 
-      - name: Restore database from the data branch
-        run: |
-          mkdir -p data
-          if git fetch --depth 1 origin data; then
-            .github/restore-db.sh
-          else
-            echo "No data branch yet, starting fresh"
-          fi
+      # The database and this month's archives live on the "db" release (see .github/db.sh).
+      - name: Restore database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/db.sh restore
 
       - name: Start local models
         run: |
@@ -91,20 +88,12 @@ jobs:
         with:
           path: output
 
-      - name: Save database to the data branch
+      # Release files can be 2 GB, so the database is no longer squeezed under git's 100 MB limit.
+      - name: Save database
         if: always()
-        run: |
-          # GitHub refuses files over 100 MB, so the database is vacuumed and compressed (and old
-          # articles dropped if it is still too big) into a fresh folder holding only that file.
-          rm -rf "$RUNNER_TEMP/store" && mkdir -p "$RUNNER_TEMP/store"
-          python -m newsletter.store pack data/newsletter.db "$RUNNER_TEMP/store/newsletter.db.zst"
-          # The branch is always a single commit, so the repo doesn't grow with every run.
-          cd "$RUNNER_TEMP/store"
-          git init -q -b data
-          git add newsletter.db.zst
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -qm "Update data"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/db.sh save
 
       # Start the next run now. It waits in the "brief" queue until this one is done, and GitHub keeps
       # at most one waiting, so runs never pile up.
@@ -114,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run brief.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
 
-  # Rebuild only the page from the database on the data branch: no models, no news fetching.
+  # Rebuild only the page from the saved database: no models, no news fetching.
   publish:
     if: github.event_name == 'push'
     concurrency:
@@ -132,11 +121,10 @@ jobs:
       - name: Install page dependencies
         run: pip install feedparser httpx jinja2 numpy
 
-      - name: Restore database from the data branch
-        run: |
-          mkdir -p data
-          git fetch --depth 1 origin data
-          .github/restore-db.sh
+      - name: Restore database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/db.sh restore --page
 
       - name: Render the page
         run: python -m newsletter render

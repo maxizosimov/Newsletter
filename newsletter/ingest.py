@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 import feedparser
 import httpx
 
-from . import config
+from . import archive, config
 from .db import domain_of
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -136,11 +136,20 @@ def fetch_all(sources: list[sqlite3.Row]) -> list:
 def prune(conn: sqlite3.Connection) -> None:
     keep = (now_utc() - timedelta(days=config.RETENTION_DAYS)).isoformat()
     window = (now_utc() - timedelta(hours=config.WINDOW_HOURS)).isoformat()
-    conn.execute("DELETE FROM items WHERE published < ?", (keep,))
     # Vectors are only needed while a story can still grow.
     conn.execute("UPDATE items SET embedding = NULL WHERE published < ? AND embedding IS NOT NULL", (window,))
+    if not config.ARCHIVE:
+        print("  archive unavailable: old articles stay until the next run")
+        return
+    # Each step copies to the monthly archive before deleting, so nothing is lost.
+    moved = archive.items_before(conn, keep)
+    conn.execute("DELETE FROM items WHERE published < ?", (keep,))
+    archive.orphan_stories(conn)
     conn.execute("DELETE FROM stories WHERE id NOT IN (SELECT DISTINCT story_id FROM items WHERE story_id IS NOT NULL)")
+    archive.orphan_umbrellas(conn)
     conn.execute("DELETE FROM umbrellas WHERE id NOT IN (SELECT DISTINCT umbrella_id FROM stories WHERE umbrella_id IS NOT NULL)")
+    if moved:
+        print("  archived " + ", ".join(f"{n} articles to {m}" for m, n in sorted(moved.items())))
 
 
 def run(conn: sqlite3.Connection) -> None:

@@ -5,6 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "newsletter.db"
+# What the cleanup removes is kept here, one SQLite file per month (see archive.py).
+ARCHIVE_DIR = DATA_DIR / "archive"
 OUTPUT_DIR = ROOT / "output"
 SOURCES_FILE = Path(__file__).resolve().parent / "sources.json"
 
@@ -22,6 +24,10 @@ USER_AGENT = "Mozilla/5.0 (compatible; personal-ai-digest/0.1)"
 WINDOW_HOURS = 72
 # Items are kept this long so source grades have history to learn from.
 RETENTION_DAYS = 30
+# Older articles, stories and storylines move to the monthly archive instead of being lost. Set
+# NEWSLETTER_ARCHIVE=0 to archive nothing: the cleanup then waits, so an archive file is never
+# started over without its earlier months.
+ARCHIVE = os.environ.get("NEWSLETTER_ARCHIVE", "1") != "0"
 # An item joins a story when its average similarity to the story's items is at least this.
 CLUSTER_THRESHOLD = 0.84
 # A story only takes articles published within this many hours of its first one. Later coverage

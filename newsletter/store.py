@@ -1,8 +1,9 @@
-"""Pack the database for the data branch: python -m newsletter.store pack <db> <out.zst>
+"""Pack the database for saving: python -m newsletter.store pack <db> <out.zst>
 
-GitHub refuses files over 100 MB. The working database never reclaims the space freed by
-pruning, so the stored copy is vacuumed and compressed. If it is still too big, old raw articles
-are dropped from the stored copy, oldest first, until it fits. Launches, releases, the model
+It is saved as a file on the "db" GitHub release (see .github/db.sh), where a file can be up to
+2 GB. The working database never reclaims the space freed by pruning, so the stored copy is
+vacuumed and compressed. If it is ever still too big, old raw articles are dropped from the stored
+copy, oldest first, until it fits (the monthly archive already holds anything past retention). Launches, releases, the model
 catalog and repo history are never touched.
 """
 
@@ -13,8 +14,8 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-# Well under GitHub's 100 MB hard limit.
-MAX_BYTES = 90 * 1024 * 1024
+# Well under the 2 GB limit for a release file.
+MAX_BYTES = 1536 * 1024 * 1024
 # How far back articles are kept when the packed file is still too big, tried in order.
 FALLBACK_DAYS = (21, 14, 7, 3)
 

@@ -22,6 +22,7 @@ from . import config
 from .cluster import embed
 from .db import domain_of, to_blob
 from .ingest import clean, entry_time, now_utc
+from .models import save_tools
 
 LAUNCH = re.compile(config.LAUNCH_RE, re.I)
 NOT_LAUNCH = re.compile(config.NOT_LAUNCH_RE, re.I)
@@ -136,6 +137,10 @@ def run(conn: sqlite3.Connection) -> None:
             "comments = excluded.comments, fetched = excluded.fetched",
             {**r, "fetched": now.isoformat()})
         added += cur.rowcount
+    # Labs' named launches (tools, apps, agents, features) from everything the news feeds brought in.
+    labs = 0
+    for it in conn.execute("SELECT url, title, publisher, domain, published FROM items WHERE published >= ?", (cutoff,)).fetchall():
+        labs += save_tools(conn, dict(it))
     conn.execute("DELETE FROM products WHERE published < ?", (cutoff,))
     conn.commit()
     # Embed launch headlines so the page can merge several sites' coverage of the same launch. Without
@@ -151,5 +156,5 @@ def run(conn: sqlite3.Connection) -> None:
                 conn.execute("UPDATE products SET embedding = ? WHERE url = ?", (to_blob(v), t["url"]))
             conn.commit()
     counts = dict(conn.execute("SELECT kind, COUNT(*) FROM products GROUP BY kind").fetchall())
-    print(f"products: {counts.get('news', 0)} launch headlines, {counts.get('producthunt', 0)} Product Hunt, "
-          f"{counts.get('showhn', 0)} Show HN ({len(rows)} fetched)")
+    print(f"products: {counts.get('news', 0)} launch headlines, {counts.get('lab', 0)} lab launches, "
+          f"{counts.get('producthunt', 0)} Product Hunt, {counts.get('showhn', 0)} Show HN ({len(rows)} fetched)")

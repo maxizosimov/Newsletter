@@ -8,6 +8,17 @@
   {"name": "Microsoft Research", "url": "https://www.microsoft.com/en-us/research/feed/", "kind": "primary"},
   {"name": "Apple ML Research", "url": "https://machinelearning.apple.com/rss.xml", "kind": "primary"},
   {"name": "BAIR", "url": "https://bair.berkeley.edu/blog/feed.xml", "kind": "primary"},
+  {"name": "Anthropic News", "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", "kind": "primary", "domain": "anthropic.com"},
+  {"name": "Anthropic Research", "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml", "kind": "primary", "domain": "anthropic.com"},
+  {"name": "Anthropic Engineering", "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml", "kind": "primary", "domain": "anthropic.com"},
+  {"name": "Claude Blog", "url": "https://claude.com/blog/rss.xml", "kind": "primary"},
+  {"name": "Google Gemini", "url": "https://blog.google/products/gemini/rss/", "kind": "primary"},
+  {"name": "Google DeepMind (Keyword)", "url": "https://blog.google/technology/google-deepmind/rss/", "kind": "primary"},
+  {"name": "Google Developers Blog", "url": "https://developers.googleblog.com/rss/", "kind": "primary"},
+  {"name": "Mistral AI", "url": "https://mistral.ai/rss.xml", "kind": "primary"},
+  {"name": "GitHub Changelog", "url": "https://github.blog/changelog/feed/", "kind": "primary"},
+  {"name": "Cursor Changelog", "url": "https://cursor.com/changelog/rss.xml", "kind": "primary"},
+  {"name": "Ollama Blog", "url": "https://ollama.com/blog/rss.xml", "kind": "primary"},
 
   {"name": "Hugging Face Papers", "url": "hf:daily_papers", "kind": "papers", "domain": "huggingface.co/papers"},
 
@@ -18,6 +29,7 @@
   {"name": "Google News: AI medicine", "url": "https://news.google.com/rss/search?q=AI+(medicine+OR+healthcare+OR+%22drug+discovery%22+OR+clinical)+when:2d&hl=en-US&gl=US&ceid=US:en", "kind": "aggregator"},
   {"name": "Google News: Robotics", "url": "https://news.google.com/rss/search?q=humanoid+OR+robotics+AI+when:2d&hl=en-US&gl=US&ceid=US:en", "kind": "aggregator"},
   {"name": "Hacker News", "url": "https://hnrss.org/newest?q=AI+OR+LLM+OR+GPU+OR+Nvidia+OR+OpenAI+OR+Anthropic&points=100", "kind": "aggregator"},
+  {"name": "Google News: AI tools", "url": "https://news.google.com/rss/search?q=(launches+OR+introduces+OR+unveils+OR+%22rolls+out%22)+(agent+OR+API+OR+SDK+OR+Codex+OR+%22Claude+Code%22+OR+Copilot+OR+ChatGPT+OR+Gemini)+when:2d&hl=en-US&gl=US&ceid=US:en", "kind": "aggregator"},
 
   {"name": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "kind": "news"},
   {"name": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "kind": "news"},
@@ -30,6 +42,7 @@
   {"name": "Quanta Magazine", "url": "https://www.quantamagazine.org/feed/", "kind": "news"},
   {"name": "Tom's Hardware", "url": "https://www.tomshardware.com/feeds/all", "kind": "news"},
   {"name": "ServeTheHome", "url": "https://www.servethehome.com/feed/", "kind": "news"},
+  {"name": "TestingCatalog", "url": "https://www.testingcatalog.com/rss/", "kind": "news"},
 
   {"name": "SemiAnalysis", "url": "https://www.semianalysis.com/feed", "kind": "analysis"},
   {"name": "Interconnects", "url": "https://www.interconnects.ai/feed", "kind": "analysis"},

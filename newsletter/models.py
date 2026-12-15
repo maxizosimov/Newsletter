@@ -22,15 +22,19 @@ from .ingest import clean, entry_time, now_utc
 
 LAUNCH_RE = re.compile(
     r"\b(launch(?:es|ed|ing)?|releas(?:es|ed|ing)|unveil(?:s|ed|ing)?|debut(?:s|ed)?|introduc(?:es|ed|ing)|"
-    r"announc(?:es|ed|ing)|rolls? out|rolled out|ships|shipped|now available|is here|arrives?|drops|"
-    r"open[- ]sources?d?|goes live|is live)\b", re.I)
+    r"announc(?:es|ed|ing)|rolls? out|rolled out|rolling out|ships|shipped|now available|is here|arrives?|drops|"
+    r"open[- ]sources?d?|goes live|is live|"
+    # Availability news counts too: a model reaching more people is news about that model.
+    r"routes?|routed|routing|adds|added|brings|expands|expanded|lands|landed|gets|"
+    r"available (?:to|in|for|on)|switch(?:es|ed)? to|defaults? to|upgrades? to)\b", re.I)
 RUMOUR_RE = re.compile(
     r"\b(prepar\w*|testing|tests|test|reportedly|rumou?r\w*|leak\w*|release date|when will|could|might|may|"
     r"expected|expect|plans?|planning|teases?|teased|soon|upcoming|coming|next|delay\w*|pulls?|"
     r"degraded|outage|issue|bug|nears?|nearing|set to|will|to launch|to release|ahead of launch)\b", re.I)
 # Everything after one of these is about some other model being compared against.
 COMPARE_RE = re.compile(r"\b(rivals?|beats?|beating|vs\.?|versus|than|outperforms?|takes on|challenges?|"
-                        r"compared|against|match\w*|like|cost|costs|replac\w*|instead)\b", re.I)
+                        r"compared|against|match\w*|like|cost|costs|replac\w*|instead|"
+                        r"powered by|built on|based on|runs on|running on)\b", re.I)
 # A version followed by one of these is a product or a whole family, not a model.
 NOT_A_MODEL_RE = re.compile(r"^[\s-]*(?:[\w.-]+\s+){0,5}?(glasses|phones?|app|apps|device|headset|robots?|cars?|"
                             r"chips?|laptop|watch|earbuds|family|lineup|series)\b", re.I)
@@ -40,13 +44,19 @@ VERSION = r"[- ]?([A-Za-z]?\d+(?:\.\d+)*[a-z]?)"
 VARIANT = r"(?:[- ](" + "|".join(re.escape(v) for v in config.MODEL_VARIANTS) + r"))?"
 
 
+# Some headlines put the tier before the version ("GPT Astra 6.3"); it's the same model as "GPT-6.3 Astra".
+VARIANT_FIRST = r"[- ](" + "|".join(re.escape(v) for v in config.MODEL_VARIANTS) + r")"
+
+
 def _compile():
     out = []
     for lab in config.LABS:
         for fam, open_weights, prefix in lab["families"]:
             # Family names in any case ("Gpt", "GLM"); variants only when capitalised ("Pro", not "small").
             rx = re.compile(r"(?<![\w-])((?i:" + fam + r"))" + VERSION + VARIANT + r"(?![\w.])")
-            out.append((lab, rx, open_weights, prefix))
+            out.append((lab, rx, open_weights, prefix, False))
+            rx = re.compile(r"(?<![\w-])((?i:" + fam + r"))" + VARIANT_FIRST + VERSION + r"(?![\w.])")
+            out.append((lab, rx, open_weights, prefix, True))
     return out
 
 
@@ -54,7 +64,9 @@ PATTERNS = _compile()
 
 
 def model_key(name: str) -> str:
-    return re.sub(r"[\s-]+", " ", name.lower().replace("claude ", "")).strip()
+    """One key however the name is written: "DeepSeek V4.1 Flash" = "DeepSeek 4.1 Flash"."""
+    key = re.sub(r"[\s-]+", " ", name.lower().replace("claude ", "")).strip()
+    return re.sub(r"\bv(?=\d)", "", key)
 
 
 def tidy(fam: str, version: str, variant: str | None, prefix: str) -> str:
@@ -67,8 +79,13 @@ def tidy(fam: str, version: str, variant: str | None, prefix: str) -> str:
     return f"{name} {variant}" if variant else name
 
 
+# Typographic hyphens ("GPT‑6.3", with a non-breaking hyphen, on openai.com) are plain ones here.
+DASHES_RE = re.compile(r"[\u2010-\u2013]")
+
+
 def models_in(title: str) -> list[tuple[dict, str, bool]]:
     """(lab, model name, open weights) for every launch a headline announces."""
+    title = DASHES_RE.sub("-", title or "")
     if not LAUNCH_RE.search(title) or RUMOUR_RE.search(title):
         return []
     cut = COMPARE_RE.search(title)
@@ -78,9 +95,12 @@ def models_in(title: str) -> list[tuple[dict, str, bool]]:
     verb = LAUNCH_RE.search(head)
     subject = head[: verb.start()] if verb else ""
     found, seen = [], set()
-    for lab, rx, open_weights, prefix in PATTERNS:
+    for lab, rx, open_weights, prefix, variant_first in PATTERNS:
         for m in rx.finditer(head):
-            fam, version, variant = m.group(1), m.group(2), m.group(3)
+            if variant_first:
+                fam, variant, version = m.group(1), m.group(2), m.group(3)
+            else:
+                fam, version, variant = m.group(1), m.group(2), m.group(3)
             if not re.search(r"\d", version) or (version.isdigit() and int(version) > 50):
                 continue  # "GPT 2026", "Grok 300" are years and counts, not versions
             if NOT_A_MODEL_RE.match(head[m.end():]) or ORDINAL_RE.search(head[: m.start()]):
@@ -99,6 +119,80 @@ def models_in(title: str) -> list[tuple[dict, str, bool]]:
             seen.add(key)
             found.append((lab, name, open_weights, (m.start(), m.end())))
     return [(lab, name, ow) for lab, name, ow, _ in found]
+
+
+# ---- Named launches that aren't versioned models: tools, apps, agents, features ("Introducing Skydive") ----
+TOOL_VERB = (r"(?:launch(?:es|ed)?|unveil(?:s|ed)?|introduc(?:es|ed)|debut(?:s|ed)?|releas(?:es|ed)|"
+             r"roll(?:s|ed)? out|ships|shipped|announc(?:es|ed)|open[- ]sourc(?:es|ed)|brings|adds|opens)")
+# A product name: capitalised words ("Codex Skydive", "ChatGPT Atlas"), or any single word right before
+# a colon or comma ("dots: always-on agents").
+TOOL_NAME = r"(?P<name>(?-i:[A-Z0-9][\w.+'’-]*(?:\s+[A-Z0-9][\w.+'’-]*){0,3})|[\w.+-]+(?=\s*[:,—–]))"
+TOOL_RE = re.compile(
+    r"^(?:(?P<who>[A-Z][\w.&'’-]*(?:\s+[A-Z][\w.&'’-]*){0,2}?)(?:['’]s)?\s+"
+    r"(?:is\s+|has\s+|just\s+|officially\s+|quietly\s+|now\s+|finally\s+)*" + TOOL_VERB + r"\s+"
+    r"|(?P<intro>introducing|meet|say hello to|announcing)\s+)"
+    r"(?:its\s+|their\s+|a\s+|an\s+|the\s+)?(?:new\s+|first\s+)*" + TOOL_NAME, re.I)
+# Names that are words, not products.
+NOT_TOOL = {"new", "ai", "its", "their", "a", "an", "the", "more", "major", "first", "free", "support",
+            "access", "plans", "plan", "changes", "update", "updates", "partnership", "funding", "research",
+            "results", "report", "guidelines", "policy", "policies", "pricing", "price", "prices", "fellowship",
+            "program", "programme", "grants", "safety", "commitments", "framework", "this", "that", "our", "your",
+            "fuel", "urgency", "pressure", "concerns", "warning", "warnings", "plan", "deal", "deals", "hackathon",
+            "personal", "custom", "private", "smart", "proof", "proofs", "study", "paper", "findings", "benchmark",
+            "index", "economic", "survey", "data"}
+# Title Case headlines run the name into the words after it ("Dots Personal Agents To Users").
+TRAILING_WORDS_RE = re.compile(r"(?:\s+(?:To|For|In|On|With|And|At|Of|The|As|By|From|Into|Now|Across|Inside|Out))+$")
+TRAILING_NOUNS_RE = re.compile(r"\s+(?:AI|App|Apps|Agent|Agents|Tool|Tools|Feature|Features|Model|Models|Mode|API|SDK|CLI|Interface|Assistant)$")
+# Words describing the launch rather than naming it ("Redesigned Gemini", "Consumer-Focused Gemini").
+LEADING_ADJ_RE = re.compile(r"^(?:(?:[A-Z][a-z]+ed|[A-Z][a-z]+-[A-Z]?[a-z]+(?:ed|ing)|First|Second|Third|Next|Latest|"
+                            r"Updated|Improved|Upgraded|Revamped|Faster|Smarter|Cheaper|Major|Big|Huge|Bold|Free)\s+)+")
+# Title Case runs the name into what follows ("Skydive AI Tool That Lets...", "Skydive Mac"): a name
+# stops at the first of these words.
+NAME_STOP = {"that", "which", "who", "lets", "letting", "brings", "gives", "can", "will", "is", "are", "to", "for",
+             "in", "on", "with", "and", "at", "of", "as", "by", "from", "into", "now", "across", "inside", "out",
+             "mac", "macs", "macos", "windows", "iphone", "ios", "android", "web", "users", "its", "after", "amid",
+             "while", "but", "so", "via", "beta", "preview", "today"}
+
+
+def lab_of_site(domain: str) -> dict | None:
+    domain = (domain or "").lower()
+    for lab in config.LABS:
+        if any(domain == d or domain.endswith("." + d) for d in lab["sites"]):
+            return lab
+    return None
+
+
+def tools_in(title: str, domain: str = "") -> list[tuple[dict, str]]:
+    """(lab, product name) when a headline says a tracked lab launched a named thing that isn't a
+    versioned model: "Introducing Skydive" on openai.com, "OpenAI launches Skydive, a coding agent"."""
+    title = DASHES_RE.sub("-", re.sub(r"^\W+", "", title or "")).strip()
+    if RUMOUR_RE.search(title):
+        return []
+    m = TOOL_RE.match(title)
+    # A versioned model is the model tracker's ("Introducing GPT-6.2 Astra"), not a tool.
+    if not m or any(rx.search(m.group("name")) for _, rx, *_ in PATTERNS):
+        return []
+    own = lab_of_site(domain)
+    if m.group("intro"):
+        lab = own  # "Introducing X" only counts on the lab's own site
+    else:
+        who = m.group("who") or ""
+        lab = next((l for l in config.LABS if any(re.search(rf"\b{re.escape(w)}\b", who, re.I) for w in l["who"])), None)
+    if not lab:
+        return []
+    words = LEADING_ADJ_RE.sub("", m.group("name").strip(" .,:;—–-'’")).split()
+    cut = next((i for i, w in enumerate(words) if i and w.lower().strip(".,'’") in NAME_STOP), len(words))
+    name = TRAILING_WORDS_RE.sub("", " ".join(words[:cut]))
+    while len(name.split()) > 1 and TRAILING_NOUNS_RE.search(name):
+        name = TRAILING_NOUNS_RE.sub("", name)
+    # Another lab's name, or a count ("10 African AI startups"), isn't a product.
+    if re.match(r"\d+\s", name) or any(name.lower() in (l["name"].lower(), l["who"][0].lower()) for l in config.LABS):
+        return []
+    # Drop the lab's own name in front ("OpenAI Skydive" -> "Skydive"), but keep brands ("ChatGPT Atlas").
+    name = re.sub(rf"^{re.escape(lab['name'].split()[0])}\s+", "", name)
+    if not name or name.lower() in NOT_TOOL or name.split()[0].lower() in NOT_TOOL or re.fullmatch(r"[\d.]+", name):
+        return []
+    return [(lab, name)]
 
 
 SLICE_DAYS = 15
@@ -123,7 +217,25 @@ def search(client: httpx.Client, lab: dict, window: str) -> list[dict]:
     return out
 
 
+def save_tools(conn: sqlite3.Connection, item: dict) -> int:
+    """Keep a named launch from a lab (a tool, app, agent or feature) for the Launches page and the
+    Tools section. Stored with the other product launches, as kind 'lab'."""
+    n = 0
+    published = item["published"]
+    published = published.isoformat() if hasattr(published, "isoformat") else published
+    for lab, name in tools_in(item["title"], item.get("domain") or ""):
+        cur = conn.execute(
+            "INSERT INTO products (url, kind, name, company, tagline, publisher, domain, published, fetched) "
+            "VALUES (?, 'lab', ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET kind = 'lab', name = excluded.name, "
+            "company = excluded.company, tagline = excluded.tagline",
+            (item["url"], name, lab["name"], item["title"], item.get("publisher") or item.get("domain") or "",
+             item.get("domain"), published, now_utc().isoformat()))
+        n += cur.rowcount
+    return n
+
+
 def save(conn: sqlite3.Connection, item: dict) -> int:
+    save_tools(conn, item)
     n = 0
     for lab, name, open_weights in models_in(item["title"]):
         cur = conn.execute(

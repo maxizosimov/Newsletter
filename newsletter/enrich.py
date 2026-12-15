@@ -7,7 +7,7 @@ writes text, and only for stories worth showing.
 import sqlite3
 from datetime import timedelta
 
-from . import config
+from . import config, interests
 from .ingest import now_utc
 from .llm import ask_json
 
@@ -57,19 +57,23 @@ def run(conn: sqlite3.Connection) -> None:
     news_cutoff = (now_utc() - timedelta(hours=config.WINDOW_HOURS)).isoformat()
     lab_cutoff = (now_utc() - timedelta(days=config.MODELS_WINDOW_DAYS)).isoformat()
     # Stories that passed triage and are new or grew by half since they were written; biggest first.
-    stories = conn.execute(
-        """SELECT s.id, s.n_items, COUNT(DISTINCT i.domain) AS outlets
+    rows = conn.execute(
+        """SELECT s.id, s.n_items, s.enriched_n, s.interest, s.last_seen, COUNT(DISTINCT i.domain) AS outlets,
+                  GROUP_CONCAT(DISTINCT i.domain) AS domains, GROUP_CONCAT(i.title, char(10)) AS titles
            FROM stories s JOIN items i ON i.story_id = s.id
            WHERE s.triaged_n > 0 AND s.scope != 'offtopic'
              AND (s.enriched_n = 0 OR s.n_items >= s.enriched_n * 1.5 + 1
                   OR (s.style < ? AND s.last_seen >= ?))
              AND s.last_seen >= ?
            GROUP BY s.id
-           HAVING s.interest >= ? OR outlets >= ?
-           ORDER BY s.last_seen >= ? DESC, s.enriched_n = 0 DESC, outlets DESC, s.interest DESC LIMIT ?""",
-        (config.WRITING_STYLE, news_cutoff, lab_cutoff, config.INTEREST_THRESHOLD, config.COVERAGE_OVERRIDE,
-         news_cutoff, config.ENRICH_LIMIT),
+           HAVING s.interest >= ? OR outlets >= ?""",
+        (config.WRITING_STYLE, news_cutoff, lab_cutoff, config.INTEREST_THRESHOLD, config.COVERAGE_OVERRIDE),
     ).fetchall()
+    # Still on the page first; there, labs' own posts and model or tool launches go ahead of the rest.
+    stories = sorted(rows, key=lambda r: (
+        r["last_seen"] >= news_cutoff,
+        interests.boost((r["titles"] or "").split("\n")[:6], (r["domains"] or "").split(",")),
+        r["enriched_n"] == 0, r["outlets"], r["interest"] or 0), reverse=True)[: config.ENRICH_LIMIT]
     done = 0
     for s in stories:
         if config.out_of_time(0.75):

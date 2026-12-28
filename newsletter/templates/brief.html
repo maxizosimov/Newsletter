@@ -14,7 +14,7 @@
 :root {
   --bg: #FFFFFF; --bg-2: #F5F5F4; --bg-3: #E9E9E7; --ink: #161616; --ink-2: #63635F; --line: #E4E4E1; --new: #1D5BFF;
   --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --side: 200px; --bar: 60px;
+  --side: 200px; --bar: 60px; --tab: 60px;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -31,8 +31,8 @@ b { font-weight: 600; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
-.link, .foot a, .player a, .sub-h a, .hidden-note button, .repo .meta a, .repo .cov a, .vid .vx a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--bg-3); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.link:hover, .foot a:hover, .player a:hover, .sub-h a:hover, .hidden-note button:hover, .repo .meta a:hover, .repo .cov a:hover, .vid .vx a:hover { text-decoration-color: currentColor; }
+.link, .foot a, .player a, .sub-h a, .repo .meta a, .repo .cov a, .vid .vx a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--bg-3); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.link:hover, .foot a:hover, .player a:hover, .sub-h a:hover, .repo .meta a:hover, .repo .cov a:hover, .vid .vx a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Top bar: name, pages, search, My feed ---------- */
 .bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -40,9 +40,10 @@ b { font-weight: 600; }
 .brand { flex: none; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .nav { display: flex; gap: 22px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar, .filters::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
-.nav a { flex: none; padding: 8px 0; font-size: 15px; color: var(--ink-2); }
+.nav a { flex: none; position: relative; line-height: var(--tab); font-size: 15px; color: var(--ink-2); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }
 .nav a[aria-current="page"] { font-weight: 600; }
+.nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink); }
 .nav .count { display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: var(--new); vertical-align: .5em; }
 .nav a:focus-visible { outline-offset: -2px; }
 .q { flex: none; width: 150px; height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 15px; outline: none; -webkit-appearance: none; appearance: none; }
@@ -52,9 +53,6 @@ b { font-weight: 600; }
 .feed-btn:hover { color: var(--ink); }
 
 /* ---------- News ---------- */
-.allnews { margin-top: 24px; font-size: 15px; color: var(--ink-2); }
-.allnews:hover { color: var(--ink); }
-
 .story { position: relative; scroll-margin-top: calc(var(--bar) + 12px); }
 .story:focus { outline: none; }
 .story:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-radius: 10px; }
@@ -75,11 +73,11 @@ b { font-weight: 600; }
 @keyframes flash { 0%, 40% { background: var(--bg-3); } }
 
 /* The front: one lead, three under it. */
-.front { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 44px 44px; padding: 52px 0 64px; }
+.front { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 40px 44px; padding: 4px 0 56px; }
 .story.lead { grid-column: 1 / -1; }
 .story.lead .top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
 .story.lead.has-thumb .top { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
-.story.lead .s-h { max-width: 24ch; font-size: clamp(32px, 4.2vw, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -.028em; text-wrap: balance; }
+.story.lead .s-h { max-width: 24ch; font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 .story.lead .s-dek { margin-top: 14px; max-width: 58ch; font-size: 19px; line-height: 1.45; }
 .story.lead .s-meta { margin-top: 14px; font-size: 15px; }
 .story.second .s-h { font-size: 20px; line-height: 1.25; }
@@ -90,13 +88,10 @@ b { font-weight: 600; }
 .s-thumb img, .vid .th img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .play { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 99px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; }
 
-/* Sections: name and latest releases at the side, compact rows beside them. */
+/* The days: the day at the side, one line per story beside it. */
 .sec, .res-sec { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0 36px; padding: 36px 0; border-top: 1px solid var(--line); }
 .sec-side { align-self: start; position: sticky; top: calc(var(--bar) + 24px); }
 .sec-side h2, .res-sec h2 { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; }
-.sec-side h2 button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.refold { display: block; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
-.refold:hover { color: var(--ink); }
 .story.row { padding: 9px 0; }
 .sec-main .story.row:first-child { padding-top: 0; }
 .story.row .s-sum { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 0 32px; align-items: baseline; }
@@ -110,15 +105,6 @@ b { font-weight: 600; }
 .more-stories { display: inline-block; margin-top: 8px; padding: 4px 0; font-size: 15px; color: var(--ink-2); }
 .more-stories:hover { color: var(--ink); }
 .more-stories small { font-size: inherit; font-weight: 400; color: var(--ink-2); }
-.fold { display: contents; }
-.sec.folded { position: relative; padding: 22px 0; }
-.fold b { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; }
-.fold span { align-self: center; font-size: 15px; color: var(--ink-2); }
-.fold::after { content: ""; position: absolute; inset: 0; }
-.sec.folded:hover span { color: var(--ink); }
-.sec.folded:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 6px; }
-.hidden-note { padding: 18px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
-
 /* Inside an opened story */
 .story.open { margin-inline: -20px; padding: 20px !important; border-radius: 12px; background: var(--bg-2); }
 .s-more { margin-top: 18px; }
@@ -171,9 +157,9 @@ mark { border-radius: 3px; background: var(--bg-3); color: inherit; }
 
 /* ---------- The other pages ---------- */
 .page { padding-bottom: 40px; }
-.room-head { max-width: 720px; padding: 36px 0 28px; }
-.hello { font-size: clamp(30px, 4vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -.028em; }
-.room-sub { margin-top: 10px; max-width: 64ch; color: var(--ink-2); }
+.room-head { padding: 36px 0 28px; }
+.hello { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.hello small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .models-tools { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 15px; }
 .prow { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0 36px; padding: 22px 0; border-top: 1px solid var(--line); }
 .pname { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; align-self: start; font-size: 14px; color: var(--ink-2); }
@@ -273,7 +259,8 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
 .olist li .rm:hover, .chip button:hover { color: var(--ink); }
 .olist li.dragging { background: var(--bg-2); cursor: grabbing; }
 .olist .empty { padding: 12px 6px; font-size: 15px; color: var(--ink-2); cursor: default; }
-.olist li .cnt { font-size: 14px; color: var(--ink-2); }
+#sec-list li { padding: 8px 0; cursor: default; }
+#sec-list small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); }
 .pool-h { margin: 18px 0 8px; font-size: 14px; color: var(--ink-2); }
 .pool, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pool button { padding: 6px 12px; border-radius: 8px; background: var(--bg-2); font-size: 14px; font-weight: 500; }
@@ -294,7 +281,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
 
 @media (max-width: 860px) {
   /* Two lines; the first scrolls away and the pages stay. */
-  :root { --bar: 46px; --side: 150px; }
+  :root { --bar: 46px; --tab: 46px; --side: 150px; }
   .bar { top: -54px; }
   .bar .wrap { flex-wrap: wrap; gap: 0 16px; height: 100px; align-content: flex-start; }
   .brand, .q, .feed-btn { margin: 9px 0; }
@@ -305,7 +292,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 18px; }
-  .front { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 30px 0 36px; }
+  .front { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 0 0 32px; }
   .story.lead .top, .story.lead.has-thumb .top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .story.lead .s-dek { font-size: 17px; }
   .sec, .res-sec, .prow { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 0; }
@@ -313,7 +300,6 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   .story.row .s-sum { grid-template-columns: minmax(0, 1fr); }
   .story.row .s-meta { grid-column: 1; grid-row: auto; justify-content: flex-start; padding-top: 2px; }
   .story.open { margin-inline: -18px; padding: 18px !important; border-radius: 0; }
-  .sec.folded { gap: 2px; padding: 18px 0; }
   .cov li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .room-head { padding: 26px 0 20px; }
   .pname { flex-flow: row wrap; align-items: baseline; gap: 0 12px; }
@@ -329,8 +315,6 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   .gain { margin-left: 10px; }
   .keys { display: none; }
   .sheet-h, .sheet-p, .sheet-body, .sheet-f { padding-inline: 18px; }
-  #sec-list li { flex-wrap: wrap; }
-  #sec-list .seg { margin-left: 58px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -365,13 +349,12 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
 
 <dialog class="sheet wide" id="feed-dlg" aria-labelledby="feed-title"><div class="sheet-in">
   <div class="sheet-h"><h3 id="feed-title">My feed</h3></div>
-  <p class="sheet-p">What the front page shows, and in what order. Saved in this browser.</p>
+  <p class="sheet-p">What the News page shows. Saved in this browser.</p>
   <div class="sheet-body">
-    <div class="feed-h">Sections</div>
-    <p class="feed-p">Drag to reorder. Fold keeps a section one click away; Hide leaves it out (search still finds it).</p>
+    <div class="feed-h">Topics</div>
     <ol class="olist" id="sec-list"></ol>
     <div class="feed-h">Follow</div>
-    <p class="feed-p">Labs, models, tools or any word. Stories naming them are pinned to the top of their section, and labelled.</p>
+    <p class="feed-p">Labs, models, tools or any word. Stories naming them are moved to the top of their day.</p>
     <div class="chips" id="follow-chips"></div>
     <div class="feed-h">Mute</div>
     <p class="feed-p">Stories naming these are left off the page, e.g. <b>indict</b> or <b>lawsuit</b>.</p>
@@ -455,11 +438,11 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   // ---------- News: the front page, by what you care about ----------
   const newsRoom = $("news-room");
   const openIds = new Set();
-  let field = "all", newsPainted = false, query = "";
-  const expanded = new Set(), unfolded = new Set();
+  let newsPainted = false, query = "";
+  const expanded = new Set();   // days showing every story
+  const extra = new Set();      // stories opened from a link that the page would leave out
 
-  // Sections, in the order and state you chose ("My feed"), kept in this browser. The defaults put
-  // models, tools and discoveries first, then the wider news, with side stories folded.
+  // Topics you show or hide ("My feed"), kept in this browser. News itself is one list, by day.
   const SECTIONS = D.sections || [];
   const SEC = Object.fromEntries(SECTIONS.map(x => [x.key, x]));
   const SEC_HINT = {
@@ -469,21 +452,20 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     morning: "Chips and industry turmoil, security, policy, big money",
     side: "Courts, deals, people and stock talk",
   };
-  const SEC_LIMIT = { models: 5, tools: 5, discoveries: 4, morning: 4, side: 8 };
-  const MODES = [["show", "Show"], ["fold", "Fold"], ["hide", "Hide"]];
+  const DAY_LIMIT = [8, 5, 3];   // today, yesterday, then each earlier day
+  const MODES = [["show", "Show"], ["hide", "Hide"]];
   const DEFAULT_FEED = {
-    order: SECTIONS.map(x => x.key),
-    mode: { models: "show", tools: "show", discoveries: "show", morning: "show", side: "fold" },
+    mode: { models: "show", tools: "show", discoveries: "show", morning: "show", side: "hide" },
     follow: ["Astra", "Skydive"],
     mute: ["stocks to buy", "price target"],
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   function normFeed(f) {
-    const keys = SECTIONS.map(x => x.key), given = Array.isArray(f?.order) ? f.order : [];
+    const keys = SECTIONS.map(x => x.key);
     const words = a => [...new Set((Array.isArray(a) ? a : []).map(x => String(x).trim()).filter(Boolean))].slice(0, 40);
     return {
-      order: [...given.filter(k => keys.includes(k)), ...keys.filter(k => !given.includes(k))],
-      mode: Object.fromEntries(keys.map(k => [k, MODES.some(m => m[0] === f?.mode?.[k]) ? f.mode[k] : (DEFAULT_FEED.mode[k] || "show")])),
+      // "fold" is from an older version of the page, where a topic could be folded away.
+      mode: Object.fromEntries(keys.map(k => [k, f?.mode?.[k] === "fold" ? "hide" : MODES.some(m => m[0] === f?.mode?.[k]) ? f.mode[k] : (DEFAULT_FEED.mode[k] || "show")])),
       follow: words(f?.follow), mute: words(f?.mute),
     };
   }
@@ -513,12 +495,13 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   const isMuted = s => muteRx.some(rx => rx.test(textOf(s)));
   const followsText = t => { t = String(t || "").toLowerCase(); return (followRx.find(([, rx]) => rx.test(t)) || [])[0]; };
 
-  // The page's own order: newest day first (UTC, as the feed has it), the biggest stories first within a day.
-  const RANK = new Map([...S].sort((a, b) => latest(b).slice(0, 10).localeCompare(latest(a).slice(0, 10)) || b.heat - a.heat)
+  // The page's own order: newest day first, the biggest stories first within a day.
+  const dayStart = t => toDate(t).setHours(0, 0, 0, 0);
+  const RANK = new Map([...S].sort((a, b) => dayStart(latest(b)) - dayStart(latest(a)) || b.heat - a.heat)
     .map((s, i) => [s.id, i]));
   const byOrder = (a, b) => (!!followOf(b) - !!followOf(a)) || RANK.get(a.id) - RANK.get(b.id);
 
-  // kind: "lead" (the front's top story), "second" (under it), "row" (the sections below).
+  // kind: "lead" (the front's top story), "second" (under it), "row" (the days below).
   // Closed, a story is its headline, and who has it and when. Only the lead shows its sentence; the
   // others show theirs when opened, with everything else.
   function storyHTML(s, kind = "row") {
@@ -571,46 +554,36 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     return `<div class="s-more">${head}${timeline}${watch}${sources}${related}<button class="btn close-more" type="button" data-toggle="${esc(id)}">Close</button></div>`;
   }
 
-  function sectionHTML(k, list) {
-    const sec = SEC[k], only = field === k;
-    if (feed.mode[k] === "fold" && !unfolded.has(k) && !only) {
-      return `<section class="sec folded" id="sec-${k}"><button class="fold" type="button" data-unfold="${k}" aria-expanded="false"><b>${esc(sec.name)}</b><span>Show</span></button></section>`;
-    }
-    const all = only || expanded.has(k);
-    const shown = all ? list : list.slice(0, SEC_LIMIT[k] || 8);
-    return `<section class="sec" id="sec-${k}">
-      <div class="sec-side"><h2 title="${esc(SEC_HINT[k] || "")}">${only ? esc(sec.name) : `<button type="button" data-field="${k}">${esc(sec.name)}</button>`}</h2>${feed.mode[k] === "fold" && !only ? `<button class="refold" type="button" data-refold="${k}">Hide these</button>` : ""}</div>
-      <div class="sec-main">${shown.length ? shown.map(s => storyHTML(s)).join("") : `<p class="sec-empty">Nothing here from the last three days.</p>`}
-      ${list.length > shown.length ? `<button class="more-stories" type="button" data-expand="${k}">More</button>` : ""}</div>
-    </section>`;
-  }
-
   function renderNews() {
     if (!newsPainted) {
-      newsRoom.innerHTML = `<button class="allnews" type="button" data-field="all" hidden>← All news</button><div id="news-body"></div>`;
+      const day = new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+      newsRoom.innerHTML = `<div class="room-head"><h1 class="hello">News <small>${esc(day)}</small></h1></div><div id="news-body"></div>`;
       newsPainted = true;
     }
-    const live = S.filter(s => !isMuted(s));
-    const bySec = Object.fromEntries(SECTIONS.map(x => [x.key, []]));
-    for (const s of live) (bySec[s.section] || bySec.morning).push(s);
-    for (const k in bySec) bySec[k].sort(byOrder);
-    newsRoom.querySelector(".allnews").hidden = !!query || field === "all";
+    newsRoom.querySelector(".room-head").hidden = !!query;
     if (query) { $("news-body").innerHTML = resultsHTML(); return; }
 
-    const order = field === "all" ? feed.order.filter(k => feed.mode[k] !== "hide") : [field];
-    // The front: the lead and three more, from the top of the priority sections you show.
-    let front = [];
-    if (field === "all") {
-      // The biggest stories lead; follows are pinned within their sections instead.
-      front = order.filter(k => SEC[k].priority && feed.mode[k] === "show").flatMap(k => bySec[k]).filter(s => !s.raw)
-        .sort((a, b) => RANK.get(a.id) - RANK.get(b.id)).slice(0, 4);
-    }
+    const live = S.filter(s => extra.has(String(s.id)) || (!isMuted(s) && feed.mode[s.section] !== "hide")).sort((a, b) => RANK.get(a.id) - RANK.get(b.id));
+    // The front: the biggest stories about models, tools and discoveries.
+    const front = live.filter(s => SEC[s.section]?.priority && !s.raw && !extra.has(String(s.id))).slice(0, 4);
     const inFront = new Set(front.map(s => s.id));
-    const frontHTML = front.length ? `<section class="front" aria-label="Top stories">${front.map((s, i) => storyHTML(s, i ? "second" : "lead")).join("")}</section>` : "";
-    const body = order.map(k => sectionHTML(k, bySec[k].filter(s => !inFront.has(s.id)))).join("");
-    const hidden = feed.order.filter(k => feed.mode[k] === "hide");
-    $("news-body").innerHTML = `${frontHTML}${front.length ? "" : `<div style="height:22px"></div>`}${body || `<p class="empty-news">No stories here yet.</p>`}
-      ${hidden.length && field === "all" ? `<p class="hidden-note">Hidden by your feed: ${hidden.map(k => `${esc(SEC[k].name)} (${bySec[k].length})`).join(", ")}. <button type="button" data-feed="1">Change</button></p>` : ""}`;
+    const days = new Map();
+    for (const s of live) {
+      if (inFront.has(s.id)) continue;
+      const k = dayKey(latest(s));
+      if (!days.has(k)) days.set(k, []);
+      days.get(k).push(s);
+    }
+    const dayHTML = ([k, list], i) => {
+      list.sort(byOrder);
+      const limit = DAY_LIMIT[Math.min(i, DAY_LIMIT.length - 1)];
+      const shown = expanded.has(k) ? list : list.filter((s, j) => j < limit || extra.has(String(s.id)));
+      return `<section class="sec"><div class="sec-side"><h2>${esc(dayName(latest(list[0])))}</h2></div>
+        <div class="sec-main">${shown.map(s => storyHTML(s)).join("")}
+        ${list.length > shown.length ? `<button class="more-stories" type="button" data-expand="${k}">More</button>` : ""}</div></section>`;
+    };
+    $("news-body").innerHTML = (front.length ? `<section class="front" aria-label="Top stories">${front.map((s, i) => storyHTML(s, i ? "second" : "lead")).join("")}</section>` : "")
+      + [...days].map(dayHTML).join("") || `<p class="empty-news">No stories here yet.</p>`;
   }
   // Search lives in the top bar, so it works from every page; results show on News.
   let qT = null;
@@ -629,7 +602,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   // The name and the News tab always lead back to the whole front page.
   document.querySelectorAll('.bar a[href="#news"]').forEach(a => a.addEventListener("click", () => {
     clearSearch();
-    if (curView === "news") { field = "all"; renderNews(); window.scrollTo({ top: 0 }); }
+    if (curView === "news") { renderNews(); window.scrollTo({ top: 0 }); }
   }));
 
   // ---------- Search: every story, release, launch, repo and video the page knows ----------
@@ -649,7 +622,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     const hits = IDX.filter(r => toks.every(t => r.hay.includes(t)))
       .sort((a, b) => (inTitle(b) - inTitle(a)) || String(b.at || "").localeCompare(String(a.at || "")));
     const row = r => {
-      const where = [r.meta, r.sec && SEC[r.sec] ? SEC[r.sec].name : ""].filter(Boolean).map(esc).join(" · ");
+      const where = esc(r.meta || "");
       const inner = `<span class="d">${r.at ? shortDay(r.at) : ""}</span><span><b>${hl(r.title, toks)}</b><small>${where}</small></span>`;
       return r.id != null && byId[String(r.id)]
         ? `<li><button type="button" data-goto="${esc(r.id)}">${inner}</button></li>`
@@ -690,9 +663,8 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     const s = byId[id];
     if (!s) return;
     if (query) { clearSearch(); }
-    // A story in a folded, hidden or cut-short section: show its whole section to open it there.
-    if (!$("s-" + id)) { field = "all"; renderNews(); }
-    if (!$("s-" + id)) { field = s.section; renderNews(); }
+    // A story the page leaves out (hidden topic, or past a day's limit) is added to its day.
+    if (!$("s-" + id)) { extra.add(id); renderNews(); }
     const el = toggle(id, true);
     if (!el) return;
     el.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -700,15 +672,11 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     el.focus({ preventScroll: true });
   }
   newsRoom.addEventListener("click", e => {
-    const t = e.target.closest("[data-field],[data-play],[data-goto],[data-toggle],[data-expand],[data-unfold],[data-refold],[data-feed],[data-clear]");
+    const t = e.target.closest("[data-play],[data-goto],[data-toggle],[data-expand],[data-clear]");
     if (!t) return;
     const d = t.dataset;
-    if (d.field) { field = d.field; renderNews(); window.scrollTo({ top: 0 }); return; }
-    if (d.feed) { openFeed(); return; }
     if (d.clear) { clearSearch(); $("q").focus(); return; }
     if (d.expand) { const y = window.scrollY; expanded.add(d.expand); renderNews(); window.scrollTo({ top: y }); return; }
-    if (d.unfold) { unfolded.add(d.unfold); renderNews(); $("sec-" + d.unfold)?.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
-    if (d.refold) { unfolded.delete(d.refold); renderNews(); $("sec-" + d.refold)?.scrollIntoView({ block: "start" }); return; }
     if (d.play) { const [id, vid] = d.play.split("|"); play(id, vid); return; }
     if (d.goto) {
       const h = storyHref(d.goto);
@@ -862,7 +830,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     };
     $("models-room").innerHTML = `
       <div class="room-head">
-        <h1 class="hello">What the labs shipped</h1>
+        <h1 class="hello">Models <small>Every new AI model, by lab</small></h1>
         <div class="models-tools"><button class="btn" id="arrange-btn" type="button">Arrange providers</button>
 </div>
       </div>
@@ -956,19 +924,13 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
   });
 
-  // ---------- My feed: order, show / fold / hide, follows and mutes ----------
+  // ---------- My feed: topics shown or hidden, follows and mutes ----------
   const feedDlg = $("feed-dlg");
   let fdraft = null;
-  const counts = () => {
-    const n = Object.fromEntries(SECTIONS.map(x => [x.key, 0]));
-    S.forEach(s => { if (s.section in n) n[s.section]++; });
-    return n;
-  };
   function paintFeed() {
-    const n = counts();
-    $("sec-list").innerHTML = fdraft.order.map((k, i) => `<li data-key="${k}"><span class="grip" aria-hidden="true">⠿</span><span class="pos">${i + 1}</span>
-      <span class="nm">${esc(SEC[k].name)}</span><span class="cnt">${n[k]}</span>
-      <span class="seg" role="group" aria-label="${esc(SEC[k].name)}">${MODES.map(([m, label]) => `<button type="button" data-mode="${k}|${m}" aria-pressed="${fdraft.mode[k] === m}">${label}</button>`).join("")}</span></li>`).join("");
+    $("sec-list").innerHTML = SECTIONS.map(({ key: k, name }) => `<li>
+      <span class="nm">${esc(name)}<small>${esc(SEC_HINT[k] || "")}</small></span>
+      <span class="seg" role="group" aria-label="${esc(name)}">${MODES.map(([m, label]) => `<button type="button" data-mode="${k}|${m}" aria-pressed="${fdraft.mode[k] === m}">${label}</button>`).join("")}</span></li>`).join("");
     for (const kind of ["follow", "mute"]) {
       $(kind + "-chips").innerHTML = fdraft[kind].map(w => `<span class="chip">${esc(w)}<button type="button" data-drop="${kind}|${esc(w)}" aria-label="Remove ${esc(w)}">×</button></span>`).join("") +
         `<input class="chip-in" data-add="${kind}" type="text" placeholder="${kind === "follow" ? "Add a lab, model or word, then Enter" : "Add a word to mute, then Enter"}" autocomplete="off" spellcheck="false">`;
@@ -995,7 +957,6 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
       feed = normFeed(fdraft);
       saveFeed();
       compileFeed();
-      if (field !== "all" && feed.mode[field] === "hide") field = "all";
       renderNews();
     }
     feedDlg.close();
@@ -1014,31 +975,6 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     if (input && (e.key === "Enter" || e.key === ",")) { if (addWord(input) || e.key === "Enter") e.preventDefault(); }
     else if (input && e.key === "Backspace" && !input.value) { fdraft[input.dataset.add].pop(); paintFeed(); feedDlg.querySelector(`[data-add="${input.dataset.add}"]`)?.focus(); }
   });
-  // Drag a section anywhere with a mouse; on touch, by its handle so the list still scrolls.
-  $("sec-list").addEventListener("pointerdown", e => {
-    const li = e.target.closest("li[data-key]");
-    if (!li || e.target.closest(".seg") || (e.pointerType !== "mouse" && !e.target.closest(".grip"))) return;
-    e.preventDefault();
-    li.classList.add("dragging");
-    li.setPointerCapture(e.pointerId);
-    const move = ev => {
-      for (const other of $("sec-list").querySelectorAll("li[data-key]:not(.dragging)")) {
-        const r = other.getBoundingClientRect();
-        if (ev.clientY > r.top && ev.clientY < r.bottom) {
-          if (ev.clientY < r.top + r.height / 2) other.before(li); else other.after(li);
-          break;
-        }
-      }
-    };
-    const up = () => {
-      li.classList.remove("dragging");
-      li.removeEventListener("pointermove", move); li.removeEventListener("pointerup", up); li.removeEventListener("pointercancel", up);
-      fdraft.order = [...$("sec-list").querySelectorAll("li[data-key]")].map(x => x.dataset.key);
-      paintFeed();
-    };
-    li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
-  });
-
   // ---------- Videos: explainers matched to the news, then what AI creators are posting ----------
   const VD = D.videos || { list: [], channels: 0 };
   const VID = Object.fromEntries(VD.list.map(v => [v.id, v]));
@@ -1056,7 +992,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     const rest = VD.list.filter(v => !v.lab && !(v.explains && byId[v.explains.id]));
     $("videos-room").innerHTML = `
       <div class="room-head">
-        <h1 class="hello">Watch it explained</h1>
+        <h1 class="hello">Videos <small>AI explained on YouTube</small></h1>
       </div>
       ${explaining.length ? `<section class="vsec"><div class="sec-h"><h2>Explaining the news</h2></div>
         <div class="vids">${explaining.map(v => vidCard(v)).join("")}</div></section>` : ""}
@@ -1088,7 +1024,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
         <span class="stars"><b>${num(r.stars)}</b> stars${r.gain && repoTab === "rising" ? `<span class="gain">+${num(r.gain)} this week</span>` : ""}</span></a>`;
     $("repos-room").innerHTML = `
       <div class="room-head">
-        <h1 class="hello">Popular AI repos</h1>
+        <h1 class="hello">Repos <small>Popular AI projects on GitHub</small></h1>
         <div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" title="${t.sub}" data-tab="${t.key}" aria-selected="${t.key === repoTab}">${t.label}</button>`).join("")}</div>
       </div>
       <div class="repolist">${list.length ? `${list.map(row).join("")}` : `<div class="none">${repoTab === "rising"
@@ -1135,7 +1071,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     } else body = list.length ? list.map(makerRow).join("") : "";
     $("launches-room").innerHTML = `
       <div class="room-head">
-        <h1 class="hello">Launches</h1>
+        <h1 class="hello">Launches <small>New products and tools</small></h1>
         <div class="tabs" role="tablist">${LTABS.map(t => `<button type="button" role="tab" title="${t.sub}" data-tab="${t.key}" aria-selected="${t.key === launchTab}">${t.label}</button>`).join("")}</div>
       </div>
       <div class="repolist${launchTab === "news" || launchTab === "labs" ? " timed" : ""}">${body || `<div class="none">No launches yet; they arrive with the next run.</div>`}</div>`;

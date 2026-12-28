@@ -31,8 +31,8 @@ b { font-weight: 600; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
-.link, .foot a, .player a, .ytsearch a, .sub-h a, .hidden-note button, .repo .meta a, .repo .cov a, .vid .vx a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--bg-3); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.link:hover, .foot a:hover, .player a:hover, .ytsearch a:hover, .sub-h a:hover, .hidden-note button:hover, .repo .meta a:hover, .repo .cov a:hover, .vid .vx a:hover { text-decoration-color: currentColor; }
+.link, .foot a, .player a, .sub-h a, .hidden-note button, .repo .meta a, .repo .cov a, .vid .vx a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--bg-3); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.link:hover, .foot a:hover, .player a:hover, .sub-h a:hover, .hidden-note button:hover, .repo .meta a:hover, .repo .cov a:hover, .vid .vx a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Top bar: name, pages, search, My feed ---------- */
 .bar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -43,23 +43,17 @@ b { font-weight: 600; }
 .nav a { flex: none; padding: 8px 0; font-size: 15px; color: var(--ink-2); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }
 .nav a[aria-current="page"] { font-weight: 600; }
-.nav .count { margin-left: 5px; font-size: 13px; font-weight: 600; color: var(--new); }
+.nav .count { display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: var(--new); vertical-align: .5em; }
 .nav a:focus-visible { outline-offset: -2px; }
-.q { flex: none; width: 210px; height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: var(--bg-2); font-size: 15px; outline: none; -webkit-appearance: none; appearance: none; }
+.q { flex: none; width: 150px; height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 15px; outline: none; -webkit-appearance: none; appearance: none; }
 .q::placeholder { color: var(--ink-2); opacity: 1; }
 .q:focus { border-color: var(--ink-2); background: var(--bg); }
 .feed-btn { flex: none; font-size: 15px; color: var(--ink-2); }
 .feed-btn:hover { color: var(--ink); }
 
 /* ---------- News ---------- */
-.newsbar { display: flex; align-items: center; gap: 24px; padding: 18px 0 0; }
-.filters { display: flex; gap: 4px; flex: 1; min-width: 0; margin-left: -12px; overflow-x: auto; scrollbar-width: none; }
-.fchip { flex: none; padding: 6px 12px; border-radius: 99px; font-size: 14px; color: var(--ink-2); }
-.fchip:hover { color: var(--ink); }
-.fchip[aria-pressed="true"] { background: var(--bg-2); color: var(--ink); font-weight: 600; }
-.fchip:focus-visible { outline-offset: -2px; border-radius: 99px; }
-.fchip.new small { font-size: inherit; color: var(--new); font-weight: 600; }
-.edition { flex: none; font-size: 14px; color: var(--ink-2); }
+.allnews { margin-top: 24px; font-size: 15px; color: var(--ink-2); }
+.allnews:hover { color: var(--ink); }
 
 .story { position: relative; scroll-margin-top: calc(var(--bar) + 12px); }
 .story:focus { outline: none; }
@@ -73,15 +67,15 @@ b { font-weight: 600; }
 .s-h button:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .s-dek { color: var(--ink-2); text-wrap: pretty; }
 .s-meta { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.s-src { position: relative; z-index: 1; color: var(--ink); }
-.s-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+.s-src { position: relative; z-index: 1; }
+.s-src:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .newdot { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--new); vertical-align: .12em; }
 .story.read:not(.open) .s-h { color: var(--ink-2); }
 .story.flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0%, 40% { background: var(--bg-3); } }
 
 /* The front: one lead, three under it. */
-.front { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 36px 36px; padding: 30px 0 48px; }
+.front { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 44px 44px; padding: 52px 0 64px; }
 .story.lead { grid-column: 1 / -1; }
 .story.lead .top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
 .story.lead.has-thumb .top { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
@@ -97,30 +91,24 @@ b { font-weight: 600; }
 .play { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 99px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; }
 
 /* Sections: name and latest releases at the side, compact rows beside them. */
-.sec, .res-sec { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0 36px; padding: 32px 0 36px; border-top: 1px solid var(--line); }
+.sec, .res-sec { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0 36px; padding: 36px 0; border-top: 1px solid var(--line); }
 .sec-side { align-self: start; position: sticky; top: calc(var(--bar) + 24px); }
 .sec-side h2, .res-sec h2 { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; }
-.lately { margin-top: 16px; font-size: 14px; line-height: 1.4; }
-.lately > span { color: var(--ink-2); }
-.lately ul { list-style: none; margin: 6px 0 10px; padding: 0; }
-.lately li a { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
-.lately li b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lately li a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.lately li small { flex: none; font-size: inherit; color: var(--ink-2); }
+.sec-side h2 button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .refold { display: block; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
 .refold:hover { color: var(--ink); }
-.story.row { padding: 11px 0; }
+.story.row { padding: 9px 0; }
 .sec-main .story.row:first-child { padding-top: 0; }
-.story.row .s-sum { display: grid; grid-template-columns: minmax(0, 1fr) 150px; grid-template-rows: auto 1fr; gap: 0 28px; }
-.story.row .s-h { font-size: 17px; line-height: 1.35; }
-.story.row .s-dek { grid-column: 1; margin-top: 3px; font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.story.row.open .s-dek { display: block; }
-.story.row .s-meta { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; flex-wrap: nowrap; padding-top: 1px; min-width: 0; }
-.story.row .s-src { overflow-wrap: anywhere; }
+.story.row .s-sum { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 0 32px; align-items: baseline; }
+.story.row .s-h { font-size: 17px; font-weight: 500; line-height: 1.4; }
+.story.row .s-dek { grid-column: 1; margin-top: 4px; }
+.story.row .s-meta { grid-column: 2; grid-row: 1; justify-content: flex-end; flex-wrap: nowrap; min-width: 0; }
+.story.row .s-src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story.row .s-meta span { flex: none; }
 @media (hover: hover) { .s-sum:hover .s-h { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .s-sum:has(.s-src:hover) .s-h { text-decoration: none; } }
 .sec-empty, .empty-news, .no-res, .none { color: var(--ink-2); font-size: 15px; }
-.more-stories { display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 8px; background: var(--bg-2); font-size: 14px; font-weight: 600; }
-.more-stories:hover { background: var(--bg-3); }
+.more-stories { display: inline-block; margin-top: 8px; padding: 4px 0; font-size: 15px; color: var(--ink-2); }
+.more-stories:hover { color: var(--ink); }
 .more-stories small { font-size: inherit; font-weight: 400; color: var(--ink-2); }
 .fold { display: contents; }
 .sec.folded { position: relative; padding: 22px 0; }
@@ -151,22 +139,20 @@ b { font-weight: 600; }
 .player p { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 .s-more .vids { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 0; }
 .vid.playing .th { outline: 2px solid var(--ink); outline-offset: 2px; }
-.ytsearch { font-size: 15px; color: var(--ink-2); }
 .unfold ol, .cov, .rel, .res, .olist { list-style: none; margin: 0; padding: 0; }
-.unfold li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; padding: 9px 0; }
+.unfold li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 4px 0; }
 .u-when { font-size: 14px; color: var(--ink-2); }
-.u-when small { display: block; font-size: inherit; }
-.unfold a b, .angle b, .rel b { display: block; font-size: 16px; line-height: 1.35; }
+.angle b, .rel b { display: block; font-size: 16px; font-weight: 500; line-height: 1.35; }
 .unfold a p, .angle p { margin: 2px 0; max-width: 68ch; font-size: 15px; color: var(--ink-2); }
 .unfold a span, .angle span, .rel span { font-size: 14px; color: var(--ink-2); }
-.unfold a:hover b, .angle:hover b, .rel button:hover b, .cov a:hover, .res a:hover b, .res button:hover b, .card:hover .name, .tl-item:hover .name, .hfrow:hover .n, a.repo:hover .rn b, .repo a.rn:hover b, .vid .vt:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.unfold a:hover, .angle:hover b, .rel button:hover b, .cov a:hover, .res a:hover b, .res button:hover b, .card:hover .name, .tl-item:hover .name, .hfrow:hover .n, a.repo:hover .rn b, .repo a.rn:hover b, .vid .vt:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 details.more summary { padding: 7px 0; font-size: 15px; cursor: pointer; }
 details.more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .angle { display: block; padding: 8px 0 8px 18px; }
 .cov { padding: 2px 0 10px 18px; }
 .cov li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 5px 0; font-size: 15px; line-height: 1.4; }
 .cov .p { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rel button { display: block; width: 100%; padding: 8px 0; }
+.rel button { display: block; width: 100%; padding: 4px 0; }
 .rel small { font-size: 14px; color: var(--ink-2); }
 .close-more { margin-top: 22px; }
 
@@ -189,7 +175,6 @@ mark { border-radius: 3px; background: var(--bg-3); color: inherit; }
 .hello { font-size: clamp(30px, 4vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: -.028em; }
 .room-sub { margin-top: 10px; max-width: 64ch; color: var(--ink-2); }
 .models-tools { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 15px; }
-.newsum b { color: var(--new); }
 .prow { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0 36px; padding: 22px 0; border-top: 1px solid var(--line); }
 .pname { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; align-self: start; font-size: 14px; color: var(--ink-2); }
 .pname h2 { font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
@@ -251,7 +236,7 @@ details.hf[open] summary { margin-bottom: 14px; }
 .repo .rk { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
 .repo .rn { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
 .repo .rn span, .repo .who { color: var(--ink-2); }
-.repo p { margin-top: 2px; max-width: 68ch; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.repo p { margin-top: 2px; max-width: 68ch; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .repo .meta { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 3px; font-size: 14px; color: var(--ink-2); }
 .repo .cov { display: block; padding: 0; margin-top: 3px; font-size: 14px; color: var(--ink-2); }
 .repo .stars, .repo .src { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
@@ -263,8 +248,12 @@ details.hf[open] summary { margin-bottom: 14px; }
 .day-h:first-child { padding-top: 6px; }
 
 /* ---------- Footer ---------- */
-.foot { margin-top: 24px; padding: 28px 0 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
-.foot p { max-width: 76ch; margin-bottom: 8px; }
+.foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 24px; padding: 24px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+.foot a { flex: none; }
+.foot summary { cursor: pointer; list-style: none; }
+.foot summary::-webkit-details-marker { display: none; }
+.foot summary:hover { color: var(--ink); }
+.foot p { max-width: 70ch; margin-top: 10px; }
 kbd { padding: 1px 5px; border-radius: 4px; background: var(--bg-2); font: 500 13px/1.4 var(--sans); color: var(--ink); }
 
 /* ---------- Sheets: Arrange providers, My feed ---------- */
@@ -316,23 +305,16 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 18px; }
-  .newsbar { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding-top: 14px; }
-  .filters { flex: none; margin-right: -18px; }
-  .front { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 22px 0 32px; }
+  .front { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 30px 0 36px; }
   .story.lead .top, .story.lead.has-thumb .top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .story.lead .s-dek { font-size: 17px; }
   .sec, .res-sec, .prow { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 0; }
   .sec-side { position: static; min-width: 0; }
-  .lately { display: flex; align-items: baseline; gap: 16px; margin: 6px -18px 0 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
-  .lately > span { display: none; }
-  .lately ul { display: flex; gap: 16px; margin: 0; }
-  .lately .link { order: 1; padding-right: 18px; }
   .story.row .s-sum { grid-template-columns: minmax(0, 1fr); }
-  .story.row .s-meta { grid-column: 1; grid-row: auto; flex-flow: row wrap; padding-top: 3px; }
+  .story.row .s-meta { grid-column: 1; grid-row: auto; justify-content: flex-start; padding-top: 2px; }
   .story.open { margin-inline: -18px; padding: 18px !important; border-radius: 0; }
   .sec.folded { gap: 2px; padding: 18px 0; }
-  .unfold li, .cov li { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .u-when small { display: inline; margin-left: 10px; }
+  .cov li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .room-head { padding: 26px 0 20px; }
   .pname { flex-flow: row wrap; align-items: baseline; gap: 0 12px; }
   .tl-hint { margin-top: 0; }
@@ -449,10 +431,11 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   // The footer: what this page is, on every page.
   {
     const fast = D.sources.fastest || [];
-    $("foot").innerHTML = `<p>AI Brief reads ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model; stories it hasn't written up yet show their outlet's own headline${D.filtered ? `. ${num(D.filtered)} more stories were skipped as noise` : ""}.</p>
+    $("foot").innerHTML = `<details><summary>Updated ${gap(D.generated)}. About this page</summary>
+      <p>AI Brief reads ${D.sources.active} sources, found automatically and graded for speed and depth. Summaries are written by a local open model; stories it hasn't written up yet show their outlet's own headline${D.filtered ? `. ${num(D.filtered)} more stories were skipped as noise` : ""}.</p>
       ${fast.length ? `<p>Often first with the news: ${fast.map(n => esc(pub(n))).join(", ")}.</p>` : ""}
-      <p class="keys"><kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> next and previous story, <kbd>o</kbd> open or close it</p>
-      <p><a href="https://maxizosimov.github.io/">Made by Max Izosimov</a></p>`;
+      <p class="keys"><kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> next and previous story, <kbd>o</kbd> open or close it</p></details>
+      <a href="https://maxizosimov.github.io/">Max Izosimov</a>`;
   }
 
   // What's new since your last visit. The mark holds for the whole visit, so reloading doesn't clear it.
@@ -486,7 +469,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     morning: "Chips and industry turmoil, security, policy, big money",
     side: "Courts, deals, people and stock talk",
   };
-  const SEC_LIMIT = { models: 6, tools: 6, discoveries: 5, morning: 5, side: 8 };
+  const SEC_LIMIT = { models: 5, tools: 5, discoveries: 4, morning: 4, side: 8 };
   const MODES = [["show", "Show"], ["fold", "Fold"], ["hide", "Hide"]];
   const DEFAULT_FEED = {
     order: SECTIONS.map(x => x.key),
@@ -536,9 +519,10 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   const byOrder = (a, b) => (!!followOf(b) - !!followOf(a)) || RANK.get(a.id) - RANK.get(b.id);
 
   // kind: "lead" (the front's top story), "second" (under it), "row" (the sections below).
-  // Closed, a story is its headline, one sentence, and who has it and when; the rest is inside.
+  // Closed, a story is its headline, and who has it and when. Only the lead shows its sentence; the
+  // others show theirs when opened, with everything else.
   function storyHTML(s, kind = "row") {
-    const id = String(s.id), open = openIds.has(id), vids = vidsOf(s), pin = followOf(s);
+    const id = String(s.id), open = openIds.has(id), vids = vidsOf(s);
     const thumb = kind === "lead" && vids[0] ? `<button class="s-thumb" type="button" data-play="${esc(id)}|${esc(vids[0].id)}" aria-label="Play: ${esc(vids[0].title)}">
         <img loading="lazy" src="${esc(thumbOf(vids[0]))}" alt=""><span class="play">▶ ${vids.length > 1 ? `${vids.length} videos` : "Watch"}</span></button>` : "";
     const cls = ["story", kind, thumb && "has-thumb", open && "open", readIds.has(id) && "read"].filter(Boolean).join(" ");
@@ -546,8 +530,8 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     return `<article class="${cls}" id="s-${esc(id)}" data-id="${esc(id)}" data-kind="${kind}" tabindex="-1">
       <div class="top"><div class="s-sum">
         <h3 class="s-h"><button type="button" data-toggle="${esc(id)}" aria-expanded="${open}">${isFresh(s) && !readIds.has(id) ? `<span class="newdot" role="img" aria-label="New"></span>` : ""}${esc(titleOf(s))}</button></h3>
-        ${s.why ? `<p class="s-dek">${esc(s.why)}</p>` : ""}
-        <div class="s-meta"><a class="s-src" href="${esc(s.best.url)}" target="_blank" rel="noopener">${esc(pub(s.best.publisher))} ↗</a><span title="${esc(toDate(latest(s)).toLocaleString())}">${gap(latest(s))}</span>${status}${pin ? `<span>Following ${esc(pin)}</span>` : ""}</div>
+        ${s.why && (open || kind === "lead") ? `<p class="s-dek">${esc(s.why)}</p>` : ""}
+        <div class="s-meta"><a class="s-src" href="${esc(s.best.url)}" target="_blank" rel="noopener">${esc(pub(s.best.publisher))}</a><span title="${esc(toDate(latest(s)).toLocaleString())}">${gap(latest(s))}</span>${status}</div>
       </div>${thumb}</div>
       ${open ? moreHTML(s, vids) : ""}
     </article>`;
@@ -562,101 +546,68 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     const facts = [
       `Covered by ${outlets(s.outlets)}${s.rising >= 3 ? `, ${s.rising} of them in the last 12 hours` : ""}.`,
       developing && ageH(s.broke_at) >= 24 ? `Developing since ${shortDay(s.broke_at)}.` : "",
+      followOf(s) ? `You follow ${followOf(s)}.` : "",
       s.raw ? "Not written up yet: this is the outlet's own headline." : "",
     ].filter(Boolean).join(" ");
-    const head = `${news}<p class="s-facts">${facts}</p><a class="btn on" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(pub(s.best.publisher))} ↗</a>`;
+    const head = `${news}<p class="s-facts">${esc(facts)}</p><a class="btn on" href="${esc(s.best.url)}" target="_blank" rel="noopener">Read at ${esc(pub(s.best.publisher))} ↗</a>`;
     const watch = vids.length
       ? `<div class="sub-h"><h4>Watch</h4></div>
          <div class="player" id="player-${esc(id)}" hidden></div>
          <div class="vids">${vids.map(v => `<div class="vid" data-vid="${esc(v.id)}">
              <button class="th" type="button" data-play="${esc(id)}|${esc(v.id)}" aria-label="Play: ${esc(v.title)}"><img loading="lazy" src="${esc(thumbOf(v))}" alt=""><span class="play">▶ Play</span></button>
              <a class="vt" href="${ytUrl(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
-             <span class="vm">${esc(v.channel)} · ${fmt(v.views)} views · ${gap(v.published)}</span></div>`).join("")}</div>`
-      : `<div class="sub-h"><h4>Watch</h4></div>
-         <p class="ytsearch">No explainer video matched this story yet. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.kicker)}" target="_blank" rel="noopener">Search YouTube for “${esc(s.kicker)}” ↗</a></p>`;
-    const timeline = devs.length > 1 ? `<div class="sub-h"><h4>How it unfolded</h4><span>${plural(devs.length, "development")}</span></div>
-      <div class="unfold"><ol>${devs.map(d => `<li><span class="u-when">${toDate(d.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}<small>${clock(d.at)} · ${gap(d.at)}</small></span>
-        <a href="${esc(d.best.url)}" target="_blank" rel="noopener"><b>${esc(d.kicker)}</b><p>${esc(d.why)}</p><span>${outlets(d.outlets)} · read at ${esc(d.best.publisher)}</span></a></li>`).join("")}</ol></div>` : "";
-    const sources = `<div class="sub-h"><h4>Sources</h4><span>${outlets(s.outlets)}${s.broke ? ` · first: <a href="${esc(s.broke.url)}" target="_blank" rel="noopener">${esc(pub(s.broke.publisher))}</a>` : ""}</span></div>
+             <span class="vm">${esc(v.channel)} · ${fmt(v.views)} views</span></div>`).join("")}</div>`
+      : "";
+    const dev = d => `<li><span class="u-when">${gap(d.at)}</span><a href="${esc(d.best.url)}" target="_blank" rel="noopener" title="${esc(d.why)}">${esc(d.kicker)}</a></li>`;
+    const timeline = devs.length > 1 ? `<div class="sub-h"><h4>How it unfolded</h4></div>
+      <div class="unfold"><ol>${devs.slice(0, 4).map(dev).join("")}</ol>${devs.length > 4 ? `<details class="more"><summary>${devs.length - 4} earlier</summary><ol>${devs.slice(4).map(dev).join("")}</ol></details>` : ""}</div>` : "";
+    const sources = `<div class="sub-h"><h4>Sources</h4>${s.broke ? `<span>First: <a href="${esc(s.broke.url)}" target="_blank" rel="noopener">${esc(pub(s.broke.publisher))}</a></span>` : ""}</div>
       ${s.angles.length > 1 ? `<details class="more"><summary>${s.angles.length} angles on this story</summary>${s.angles.map(a => `
         <a class="angle" href="${esc(a.best.url)}" target="_blank" rel="noopener"><b>${esc(a.kicker)}</b><p>${esc(a.summary)}</p><span>${outlets(a.outlets)} · read at ${esc(a.best.publisher)}</span></a>`).join("")}</details>` : ""}
       <details class="more"><summary>All coverage (${s.coverage.length})</summary><ul class="cov">${s.coverage.map(c => `<li><span class="p">${esc(c.publisher)}</span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a></li>`).join("")}</ul></details>`;
-    const rel = (s.doors || []).map(d => ({ o: byId[d.id], why: d.why })).filter(x => x.o).slice(0, 6);
+    const rel = (s.doors || []).map(d => ({ o: byId[d.id], why: d.why })).filter(x => x.o).slice(0, 3);
     const related = rel.length ? `<div class="sub-h"><h4>Related stories</h4></div>
-      <ul class="rel">${rel.map(({ o, why }) => `<li><button type="button" data-goto="${esc(o.id)}"><small>${esc(why)}</small><b>${esc(titleOf(o))}</b><span>${gap(latest(o))} · ${outlets(o.outlets)}</span></button></li>`).join("")}</ul>` : "";
+      <ul class="rel">${rel.map(({ o, why }) => `<li><button type="button" data-goto="${esc(o.id)}"><b title="${esc(why)}">${esc(titleOf(o))}</b></button></li>`).join("")}</ul>` : "";
     return `<div class="s-more">${head}${timeline}${watch}${sources}${related}<button class="btn close-more" type="button" data-toggle="${esc(id)}">Close</button></div>`;
-  }
-
-  // Next to Models and Tools: what the labs shipped lately, beside the stories.
-  const weekOf = (list, at) => {
-    const week = list.filter(x => ageH(at(x)) < 24 * 7);
-    return week.length >= 3 ? week : list.filter(x => ageH(at(x)) < 24 * 14);
-  };
-  function latelyHTML(k) {
-    let items = [], label = "", more = "";
-    if (k === "models") {
-      items = weekOf(M.labs.flatMap(l => l.releases.filter(m => m.outlets || m.api).map(m => ({ name: m.model, lab: l.lab, at: m.date, url: m.url,
-        headline: m.headline, outlets: m.outlets, open: m.open }))), x => x.at);
-      label = "Released lately"; more = `<a class="link" href="#models">All models</a>`;
-    } else if (k === "tools") {
-      // Named by the lab itself or by more than one outlet, so a stray headline doesn't make a card.
-      items = weekOf((L.labs || []).filter(n => n.own || n.outlets > 1), x => x.at);
-      label = "Launched by the labs"; more = `<a class="link" href="#launches">All launches</a>`;
-    }
-    if (!items.length) return "";
-    items.sort((a, b) => (!!followsText(`${b.name} ${b.headline}`) - !!followsText(`${a.name} ${a.headline}`)) || toDate(b.at) - toDate(a.at));
-    return `<div class="lately"><span>${label}</span><ul>${items.slice(0, 5).map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(`${x.lab}: ${x.headline}`)}"><b>${esc(x.name)}</b><small>${shortDay(x.at)}</small></a></li>`).join("")}</ul>${more}</div>`;
   }
 
   function sectionHTML(k, list) {
     const sec = SEC[k], only = field === k;
     if (feed.mode[k] === "fold" && !unfolded.has(k) && !only) {
-      return `<section class="sec folded" id="sec-${k}"><button class="fold" type="button" data-unfold="${k}" aria-expanded="false"><b>${esc(sec.name)}</b><span>Show ${list.length}: ${esc((SEC_HINT[k] || "").toLowerCase())}</span></button></section>`;
+      return `<section class="sec folded" id="sec-${k}"><button class="fold" type="button" data-unfold="${k}" aria-expanded="false"><b>${esc(sec.name)}</b><span>Show</span></button></section>`;
     }
     const all = only || expanded.has(k);
     const shown = all ? list : list.slice(0, SEC_LIMIT[k] || 8);
     return `<section class="sec" id="sec-${k}">
-      <div class="sec-side"><h2 title="${esc(SEC_HINT[k] || "")}">${esc(sec.name)}</h2>${field === "new" ? "" : latelyHTML(k)}${feed.mode[k] === "fold" && !only ? `<button class="refold" type="button" data-refold="${k}">Hide these</button>` : ""}</div>
+      <div class="sec-side"><h2 title="${esc(SEC_HINT[k] || "")}">${only ? esc(sec.name) : `<button type="button" data-field="${k}">${esc(sec.name)}</button>`}</h2>${feed.mode[k] === "fold" && !only ? `<button class="refold" type="button" data-refold="${k}">Hide these</button>` : ""}</div>
       <div class="sec-main">${shown.length ? shown.map(s => storyHTML(s)).join("") : `<p class="sec-empty">Nothing here from the last three days.</p>`}
-      ${list.length > shown.length ? `<button class="more-stories" type="button" data-expand="${k}">${list.length - shown.length} more <small>in ${esc(sec.name)}</small></button>` : ""}</div>
+      ${list.length > shown.length ? `<button class="more-stories" type="button" data-expand="${k}">More</button>` : ""}</div>
     </section>`;
-  }
-
-  function chipsHTML(nNew) {
-    const chip = (key, label) => `<button class="fchip${key === "new" ? " new" : ""}" type="button" data-field="${key}" aria-pressed="${field === key}">${label}</button>`;
-    return chip("all", "All") + (nNew ? chip("new", `New <small>${nNew}</small>`) : "") +
-      feed.order.filter(k => feed.mode[k] !== "hide" || field === k).map(k => chip(k, esc(SEC[k].name))).join("");
   }
 
   function renderNews() {
     if (!newsPainted) {
-      const day = generated.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
-      newsRoom.innerHTML = `<div class="newsbar"><nav class="filters" id="chips" aria-label="Sections"></nav><span class="edition">${esc(day)}, updated ${gap(D.generated)}</span></div>
-        <div id="news-body"></div>`;
+      newsRoom.innerHTML = `<button class="allnews" type="button" data-field="all" hidden>← All news</button><div id="news-body"></div>`;
       newsPainted = true;
     }
     const live = S.filter(s => !isMuted(s));
-    const nNew = live.filter(isFresh).length;
-    if (field === "new" && !nNew) field = "all";
     const bySec = Object.fromEntries(SECTIONS.map(x => [x.key, []]));
     for (const s of live) (bySec[s.section] || bySec.morning).push(s);
     for (const k in bySec) bySec[k].sort(byOrder);
-    $("chips").innerHTML = chipsHTML(nNew);
-    newsRoom.querySelector(".newsbar").hidden = !!query;
+    newsRoom.querySelector(".allnews").hidden = !!query || field === "all";
     if (query) { $("news-body").innerHTML = resultsHTML(); return; }
 
-    const pick = field === "new" ? Object.fromEntries(Object.entries(bySec).map(([k, l]) => [k, l.filter(isFresh)])) : bySec;
-    const order = field === "all" || field === "new" ? feed.order.filter(k => feed.mode[k] !== "hide") : [field];
+    const order = field === "all" ? feed.order.filter(k => feed.mode[k] !== "hide") : [field];
     // The front: the lead and three more, from the top of the priority sections you show.
     let front = [];
     if (field === "all") {
       // The biggest stories lead; follows are pinned within their sections instead.
-      front = order.filter(k => SEC[k].priority && feed.mode[k] === "show").flatMap(k => pick[k]).filter(s => !s.raw)
+      front = order.filter(k => SEC[k].priority && feed.mode[k] === "show").flatMap(k => bySec[k]).filter(s => !s.raw)
         .sort((a, b) => RANK.get(a.id) - RANK.get(b.id)).slice(0, 4);
     }
     const inFront = new Set(front.map(s => s.id));
     const frontHTML = front.length ? `<section class="front" aria-label="Top stories">${front.map((s, i) => storyHTML(s, i ? "second" : "lead")).join("")}</section>` : "";
-    const body = order.map(k => sectionHTML(k, pick[k].filter(s => !inFront.has(s.id)))).join("");
+    const body = order.map(k => sectionHTML(k, bySec[k].filter(s => !inFront.has(s.id)))).join("");
     const hidden = feed.order.filter(k => feed.mode[k] === "hide");
     $("news-body").innerHTML = `${frontHTML}${front.length ? "" : `<div style="height:22px"></div>`}${body || `<p class="empty-news">No stories here yet.</p>`}
       ${hidden.length && field === "all" ? `<p class="hidden-note">Hidden by your feed: ${hidden.map(k => `${esc(SEC[k].name)} (${bySec[k].length})`).join(", ")}. <button type="button" data-feed="1">Change</button></p>` : ""}`;
@@ -752,7 +703,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     const t = e.target.closest("[data-field],[data-play],[data-goto],[data-toggle],[data-expand],[data-unfold],[data-refold],[data-feed],[data-clear]");
     if (!t) return;
     const d = t.dataset;
-    if (d.field) { field = d.field; renderNews(); return; }
+    if (d.field) { field = d.field; renderNews(); window.scrollTo({ top: 0 }); return; }
     if (d.feed) { openFeed(); return; }
     if (d.clear) { clearSearch(); $("q").focus(); return; }
     if (d.expand) { const y = window.scrollY; expanded.add(d.expand); renderNews(); window.scrollTo({ top: y }); return; }
@@ -828,14 +779,13 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   // ---------- Models: every tracked lab, its releases newest first ----------
   // A release stays marked NEW until you've opened this page once after it appeared. On a first
   // visit, only the last seven days count as new.
-  const cc = c => c ? `<span class="cc">${c}</span>` : "";
   const day = t => toDate(t).toLocaleDateString([], {month: "short", day: "numeric"});
   const allReleases = M.labs.flatMap(l => l.releases);
   let seenModels = null;
   try { const raw = localStorage.getItem("seenModels"); if (raw) seenModels = new Set(JSON.parse(raw)); } catch {}
   const isNew = m => seenModels ? !seenModels.has(m.key) : (Date.now() - toDate(m.date)) < 7 * 864e5;
   const fresh = allReleases.filter(m => m.current && isNew(m));
-  if (fresh.length) $("nav-models").insertAdjacentHTML("beforeend", `<span class="count" id="models-count">${fresh.length}</span>`);
+  if (fresh.length) $("nav-models").insertAdjacentHTML("beforeend", `<span class="count" id="models-count" role="img" aria-label="${fresh.length} new"></span>`);
 
   // Your own order of providers, kept in this browser. Labs you haven't placed (new ones) follow,
   // in the default order: latest release first, quiet labs last.
@@ -895,33 +845,31 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   function paintModels() {
     const labs = ordered();
     const card = (m, i) => `<a class="card ${i === 0 ? "latest-one" : ""} ${newKeys.has(m.key) ? "is-new" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.headline)}">
-        <span class="when">${day(m.date)}${m.open ? ", open weights" : ""}${newKeys.has(m.key) ? `<span class="newtag">New</span>` : ""}</span>
+        <span class="when">${day(m.date)}${newKeys.has(m.key) ? `<span class="newtag">New</span>` : ""}</span>
         <span class="name">${esc(m.model)}</span>
         ${spec(m) ? `<span class="spec">${spec(m)}</span>` : ""}
-        <span class="src">${esc(pub(m.source))}${m.outlets > 1 ? ` · ${outlets(m.outlets)}` : ""}</span></a>`;
+        </a>`;
     const row = l => {
       if (!l.releases.length) return `<section class="prow quiet"><div class="pname"><h2>${esc(l.lab)}</h2></div><span class="none">No releases found in the last ${M.search_days} days</span></section>`;
       const cur = l.releases.filter(m => m.current), older = l.releases.length - cur.length, open = opened.has(l.lab);
       return `<section class="prow ${open ? "open" : ""}">
         <button class="pname" type="button" data-toggle="${esc(l.lab)}" aria-expanded="${open}">
-          <h2>${esc(l.lab)}</h2><span>${[l.country && cc(l.country), l.open && "open weights"].filter(Boolean).join(", ")}</span>
-          <span>Latest ${gap(l.releases[0].date)}</span>
-          <span class="tl-hint">${open ? "Back to latest" : `Timeline of ${plural(l.releases.length, "release")}`}</span></button>
+          <h2>${esc(l.lab)}</h2>
+          <span class="tl-hint">${open ? "Back to latest" : "Timeline"}</span></button>
         ${open ? `<div class="tl" data-lab="${esc(l.lab)}"></div>`
-          : `<div class="strip">${cur.map(card).join("")}${older ? `<button class="older" type="button" data-toggle="${esc(l.lab)}">+${older} earlier<small>See the timeline</small></button>` : ""}</div>`}
+          : `<div class="strip">${cur.map(card).join("")}${older && !cur.length ? `<button class="older" type="button" data-toggle="${esc(l.lab)}">+${older} earlier<small>See the timeline</small></button>` : ""}</div>`}
       </section>`;
     };
     $("models-room").innerHTML = `
       <div class="room-head">
         <h1 class="hello">What the labs shipped</h1>
-        <p class="room-sub">Each lab's current models, newest on the left; a model drops off once a newer version of it ships. Open a lab for its whole timeline. Found in launch coverage from the last ${M.search_days} days and kept from then on.</p>
         <div class="models-tools"><button class="btn" id="arrange-btn" type="button">Arrange providers</button>
-        ${newKeys.size ? `<div class="newsum"><b>${newKeys.size} new</b><span> since your last visit: ${[...newKeys].slice(0, 3).map(k => esc(allReleases.find(m => m.key === k).model)).join(", ")}${newKeys.size > 3 ? "…" : ""}</span></div>` : ""}</div>
+</div>
       </div>
       <div class="board">${labs.map(row).join("")}</div>
-      <details class="hf"><summary><b>Trending on Hugging Face</b><span>${M.trending.length} models developers are downloading now</span></summary>
+      <details class="hf"><summary><b>Trending on Hugging Face</b></summary>
         ${M.trending.map(t => `<a class="hfrow" href="https://huggingface.co/${esc(t.id)}" target="_blank" rel="noopener">
-          <span class="r">${t.rank}</span><span><span class="n">${esc(t.name)}</span><small>${esc(t.org)}</small> ${cc(t.country)}</span><span class="side">${num(t.likes)} likes</span></a>`).join("")}
+          <span class="r">${t.rank}</span><span><span class="n">${esc(t.name)}</span><small>${esc(t.org)}</small></span><span class="side">${num(t.likes)} likes</span></a>`).join("")}
       </details>`;
     $("models-room").querySelectorAll(".tl").forEach(drawTimeline);
     // Strips that fit don't need the fade hinting at more to the right.
@@ -1047,7 +995,7 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
       feed = normFeed(fdraft);
       saveFeed();
       compileFeed();
-      if (field !== "all" && field !== "new" && feed.mode[field] === "hide") field = "all";
+      if (field !== "all" && feed.mode[field] === "hide") field = "all";
       renderNews();
     }
     feedDlg.close();
@@ -1094,12 +1042,12 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   // ---------- Videos: explainers matched to the news, then what AI creators are posting ----------
   const VD = D.videos || { list: [], channels: 0 };
   const VID = Object.fromEntries(VD.list.map(v => [v.id, v]));
-  function vidCard(v, withStory) {
+  function vidCard(v) {
     return `<div class="vid"><a class="th" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener" aria-label="Watch: ${esc(v.title)}">
-        <img loading="lazy" src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}" alt=""><span class="play">▶ Watch</span></a>
+        <img loading="lazy" src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}" alt=""></a>
       <a class="vt" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
-      <span class="vm">${esc(v.channel)} · ${fmt(v.views)} views · ${gap(v.published)}</span>
-      ${withStory && v.explains && byId[v.explains.id] ? `<span class="vx">Explains <a href="${storyHref(v.explains.id)}">${esc(v.explains.kicker)}</a></span>` : ""}</div>`;
+      <span class="vm">${esc(v.channel)}</span>
+</div>`;
   }
   let vidShown = 12;
   function renderVideos() {
@@ -1109,15 +1057,14 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     $("videos-room").innerHTML = `
       <div class="room-head">
         <h1 class="hello">Watch it explained</h1>
-        <p class="room-sub">New videos from ${VD.channels} AI channels on YouTube, matched to the stories they explain. Most watched first.</p>
       </div>
-      ${explaining.length ? `<section class="vsec"><div class="sec-h"><h2>Explaining the news</h2><span>${explaining.length} videos</span></div>
-        <div class="vids">${explaining.map(v => vidCard(v, true)).join("")}</div></section>` : ""}
-      <section class="vsec"><div class="sec-h"><h2>Popular with AI creators</h2><span>last two weeks</span></div>
-        <div class="vids">${rest.slice(0, vidShown).map(v => vidCard(v, false)).join("")}</div>
-        ${rest.length > vidShown ? `<button class="more-stories" id="more-vids" type="button">More videos <small>${rest.length - vidShown} left</small></button>` : ""}</section>
-      ${labs.length ? `<section class="vsec"><div class="sec-h"><h2>From the labs</h2><span>newest first</span></div>
-        <div class="vids">${labs.slice(0, 8).map(v => vidCard(v, false)).join("")}</div></section>` : ""}`;
+      ${explaining.length ? `<section class="vsec"><div class="sec-h"><h2>Explaining the news</h2></div>
+        <div class="vids">${explaining.map(v => vidCard(v)).join("")}</div></section>` : ""}
+      <section class="vsec"><div class="sec-h"><h2>Popular with AI creators</h2></div>
+        <div class="vids">${rest.slice(0, vidShown).map(v => vidCard(v)).join("")}</div>
+        ${rest.length > vidShown ? `<button class="more-stories" id="more-vids" type="button">More</button>` : ""}</section>
+      ${labs.length ? `<section class="vsec"><div class="sec-h"><h2>From the labs</h2></div>
+        <div class="vids">${labs.slice(0, 8).map(v => vidCard(v)).join("")}</div></section>` : ""}`;
     const more = $("more-vids");
     if (more) more.onclick = () => { const y = window.scrollY; vidShown += 12; renderVideos(); window.scrollTo({ top: y }); };
   }
@@ -1132,21 +1079,18 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   let repoTab = "new";
   try { const t = localStorage.getItem("repoTab"); if (TABS.some(x => x.key === t)) repoTab = t; } catch {}
   function renderRepos() {
-    const tab = TABS.find(t => t.key === repoTab);
     const list = R[repoTab] || [];
     const row = (r, i) => `<a class="repo" href="https://github.com/${esc(r.name)}" target="_blank" rel="noopener">
         <span class="rk">${i + 1}</span>
         <span><span class="rn"><span>${esc(r.owner)} / </span><b>${esc(r.repo)}</b></span>
           ${r.description ? `<p>${esc(r.description)}</p>` : ""}
-          <span class="meta">${r.language ? `<span>${esc(r.language)}</span>` : ""}${repoTab === "new" ? `<span>created ${day(r.created)}</span>` : ""}${r.topics.map(t => `<span>#${esc(t)}</span>`).join("")}</span></span>
-        <span class="stars"><b>${num(r.stars)}</b> stars${r.gain ? `<span class="gain">+${num(r.gain)} this week</span>` : ""}</span></a>`;
+          </span>
+        <span class="stars"><b>${num(r.stars)}</b> stars${r.gain && repoTab === "rising" ? `<span class="gain">+${num(r.gain)} this week</span>` : ""}</span></a>`;
     $("repos-room").innerHTML = `
       <div class="room-head">
         <h1 class="hello">Popular AI repos</h1>
-        <p class="room-sub">Repositories tagged ${R.topics.map(t => esc(t)).join(", ")}. ${R.fetched ? `Stars updated ${ago(R.fetched)}.` : ""}</p>
-        <div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" data-tab="${t.key}" aria-selected="${t.key === repoTab}">${t.label}</button>`).join("")}</div>
+        <div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" title="${t.sub}" data-tab="${t.key}" aria-selected="${t.key === repoTab}">${t.label}</button>`).join("")}</div>
       </div>
-      <p class="tabsub">${tab.sub}</p>
       <div class="repolist">${list.length ? `${list.map(row).join("")}` : `<div class="none">${repoTab === "rising"
         ? "Star growth needs a day of history; it fills in after the next runs."
         : "No repositories yet; they arrive with the next run."}</div>`}</div>`;
@@ -1167,20 +1111,19 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
   let launchTab = "labs";
   try { const t = localStorage.getItem("launchTab"); if (LTABS.some(x => x.key === t)) launchTab = t; } catch {}
   function renderLaunches() {
-    const tab = LTABS.find(t => t.key === launchTab);
     const list = L[launchTab] || [];
     const newsRow = n => `<div class="repo"><span><a class="rn" href="${esc(n.url)}" target="_blank" rel="noopener">${n.company && !n.headline.startsWith(n.company) ? `<span class="who">${esc(n.company)} · </span>` : ""}<b>${esc(n.headline)}</b></a>
           ${n.tagline ? `<p>${esc(n.tagline)}</p>` : ""}
-          ${n.coverage.length ? `<div class="cov">Also: ${n.coverage.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.publisher)}</a>`).join(", ")}</div>` : ""}</span>
-        <span class="src"><b>${esc(pub(n.publisher))}</b>${gap(n.at)}${n.outlets > 1 ? ` · ${outlets(n.outlets)}` : ""}</span></div>`;
+          </span>
+        <span class="src"><b>${esc(pub(n.publisher))}</b>${gap(n.at)}</span></div>`;
     const makerRow = (m, i) => `<div class="repo"><span class="rk">${i + 1}</span>
         <span><a class="rn" href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc(m.name)}</b></a>
           ${m.tagline ? `<p>${esc(m.tagline)}</p>` : ""}
-          <span class="meta">${launchTab === "showhn" ? `<span>${esc(m.domain)}</span>` : ""}${m.discussion ? `<a href="${esc(m.discussion)}" target="_blank" rel="noopener">${m.comments ?? 0} comments</a>` : ""}<span>${gap(m.at)}</span></span></span>
+          ${m.discussion ? `<span class="meta"><a href="${esc(m.discussion)}" target="_blank" rel="noopener">${m.comments ?? 0} comments</a></span>` : ""}</span>
         ${m.points != null ? `<span class="stars"><b>${num(m.points)}</b> points</span>` : "<span></span>"}</div>`;
     const labRow = n => `<div class="repo"><span><a class="rn" href="${esc(n.url)}" target="_blank" rel="noopener"><span class="who">${esc(n.lab)} · </span><b>${esc(n.name)}</b></a>
           ${n.headline && n.headline !== n.name ? `<p>${esc(n.headline)}</p>` : ""}</span>
-        <span class="src"><b>${esc(pub(n.publisher))}</b>${gap(n.at)}${n.outlets > 1 ? ` · ${outlets(n.outlets)}` : ""}</span></div>`;
+        <span class="src"><b>${esc(pub(n.publisher))}</b>${gap(n.at)}</span></div>`;
     let body = "";
     if (launchTab === "news" || launchTab === "labs") {
       let last = "";
@@ -1193,10 +1136,8 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .45); }
     $("launches-room").innerHTML = `
       <div class="room-head">
         <h1 class="hello">Launches</h1>
-        <p class="room-sub">New products from companies big and small, AI or not. ${L.fetched ? `Updated ${ago(L.fetched)}.` : ""}</p>
-        <div class="tabs" role="tablist">${LTABS.map(t => `<button type="button" role="tab" data-tab="${t.key}" aria-selected="${t.key === launchTab}">${t.label}</button>`).join("")}</div>
+        <div class="tabs" role="tablist">${LTABS.map(t => `<button type="button" role="tab" title="${t.sub}" data-tab="${t.key}" aria-selected="${t.key === launchTab}">${t.label}</button>`).join("")}</div>
       </div>
-      <p class="tabsub">${tab.sub}</p>
       <div class="repolist${launchTab === "news" || launchTab === "labs" ? " timed" : ""}">${body || `<div class="none">No launches yet; they arrive with the next run.</div>`}</div>`;
     $("launches-room").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
       launchTab = b.dataset.tab; try { localStorage.setItem("launchTab", launchTab); } catch {}
